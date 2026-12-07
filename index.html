@@ -1,5 +1,9 @@
-<!doctype html><html><head><meta charset=utf8><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="積み込みマップ"><meta name="theme-color" content="#C9A06B"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>積み込みマップ</title>
+<!doctype html><html><head><meta charset=utf8><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="月詠map"><meta name="theme-color" content="#C9A06B"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>月詠map</title>
+<script>
+/* 着せ替え：画面を描く前に、前回選んだ見た目にしておく */
+try { if (localStorage.getItem("tsumikomi-skin") === "tsukuyomi") document.documentElement.setAttribute("data-skin", "tsukuyomi"); } catch (e) {}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
@@ -921,12 +925,109 @@ body {
   .btn, .chip, .kind, .opt, .rbtn, .qs-x, .help-btn { transition: none; }
   .coins .coin, .coin-rain .coin, .cu.done, .rb.best { animation-duration: .01s; }
 }
+
+/* ===================== 着せ替え：月詠（夜空の紺と、浮き彫りの金） ===================== */
+.skin-mark { display: none; }
+.skin-opt .sw { width: 18px; height: 18px; border-radius: 50%; border: 2px solid currentColor; flex: none; }
+.skin-opt { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 10px; font-weight: 700; }
+.sw-kraft { background: #C9A06B; }
+.sw-moon { background: radial-gradient(circle at 65% 40%, #070D1A 0 42%, transparent 44%), linear-gradient(135deg, #F7DE7A, #B8861B); }
+
+:root[data-skin="tsukuyomi"] {
+  --bg: #070D1A; --bg-deep: #040811; --surface: #0E1830; --ink: #F1DE9C; --muted: #B9A46A; --line: #3B4870;
+  --accent: #E3B93C; --tape: transparent; --van: #0E1830; --cargo: #142041; --tyre: #000;
+  --ok: #5FC48C; --danger: #FF7A66; --press: #000;
+  --gold: linear-gradient(180deg, #FBE7A1 0%, #EBC350 38%, #C9961F 70%, #E8BE4A 100%);
+  --a0: #74A4FF; --a1: #FF8B5E; --a2: #4FD39A; --a3: #C793F1;
+  --a4: #E9B949; --a5: #4CCAD6; --a6: #FF7DB0; --a7: #B7C66C;
+  --map-bg: #0B1426; --map-dot: #34425F; --map-label: #C9B57A; --route: #E3B93C;
+  --font-display: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "Noto Serif JP", "Times New Roman", serif;
+  color-scheme: dark;
+}
+/* 地：星の散る夜空と、右上にうっすら月あかり */
+:root[data-skin="tsukuyomi"] body, :root[data-skin="tsukuyomi"] .qs {
+  background:
+    radial-gradient(circle at 88% 6%, rgba(240, 200, 90, 0.16), transparent 26%),
+    radial-gradient(1px 1px at 12% 18%, rgba(255, 240, 200, .8), transparent),
+    radial-gradient(1px 1px at 34% 62%, rgba(255, 240, 200, .6), transparent),
+    radial-gradient(1.5px 1.5px at 72% 34%, rgba(255, 240, 200, .7), transparent),
+    radial-gradient(1px 1px at 56% 88%, rgba(255, 240, 200, .5), transparent),
+    radial-gradient(1px 1px at 90% 70%, rgba(255, 240, 200, .6), transparent),
+    radial-gradient(ellipse at 50% 120%, #13244A, transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+/* タイトル：金の浮き彫り＋紋 */
+:root[data-skin="tsukuyomi"] .skin-mark { display: block; width: 44px; height: 44px; border-radius: 10px; border: 1.5px solid #8A6A1E; align-self: center; }
+:root[data-skin="tsukuyomi"] .brand { align-items: center; }
+:root[data-skin="tsukuyomi"] .brand h1 { background: var(--gold); -webkit-background-clip: text; background-clip: text; color: transparent;
+  transform: none; box-shadow: none; padding: 0 2px; font-family: var(--font-display); font-size: 1.7rem; letter-spacing: 0.06em;
+  filter: drop-shadow(0 1px 0 #5A420E) drop-shadow(0 2px 3px rgba(0, 0, 0, .6)); }
+:root[data-skin="tsukuyomi"] .brand h1::before, :root[data-skin="tsukuyomi"] .brand h1::after { display: none; }
+:root[data-skin="tsukuyomi"] .brand .date { background: transparent; border-color: #8A6A1E; color: var(--ink); }
+:root[data-skin="tsukuyomi"] h2, :root[data-skin="tsukuyomi"] .setup summary { font-family: var(--font-display); color: var(--ink); letter-spacing: 0.04em; }
+
+/* 押せるもの：金のふち。選んでいる／いちばん押すものは金の板 */
+:root[data-skin="tsukuyomi"] .btn, :root[data-skin="tsukuyomi"] .chip, :root[data-skin="tsukuyomi"] .kind, :root[data-skin="tsukuyomi"] .opt,
+:root[data-skin="tsukuyomi"] .rbtn, :root[data-skin="tsukuyomi"] .qs-x, :root[data-skin="tsukuyomi"] .modes button {
+  border-color: #B08A2E; box-shadow: 0 3px 0 #000, inset 0 1px 0 rgba(255, 230, 160, .12); }
+:root[data-skin="tsukuyomi"] .btn.solid { background: var(--gold); color: #0A1222; }
+:root[data-skin="tsukuyomi"] .modes button[aria-selected="true"], :root[data-skin="tsukuyomi"] .dock .btn.main, :root[data-skin="tsukuyomi"] .help-btn,
+:root[data-skin="tsukuyomi"] .qs-foot .btn:not(.sub):not([data-action="work-start"]), :root[data-skin="tsukuyomi"] .next .btn.go,
+:root[data-skin="tsukuyomi"] .seg button[aria-pressed="true"], :root[data-skin="tsukuyomi"] .opt[aria-pressed="true"], :root[data-skin="tsukuyomi"] .kind[aria-pressed="true"],
+:root[data-skin="tsukuyomi"] .rbtn[aria-pressed="true"], :root[data-skin="tsukuyomi"] .res-money, :root[data-skin="tsukuyomi"] .coin-plus {
+  background: var(--gold); color: #0A1222; border-color: #7A5A12; text-shadow: 0 1px 0 rgba(255, 245, 210, .5); }
+:root[data-skin="tsukuyomi"] .chip[aria-pressed="true"] { background: color-mix(in srgb, var(--c) 22%, var(--surface)); color: var(--ink); border-color: var(--c); }
+:root[data-skin="tsukuyomi"] .help-btn span { background: #0A1222; color: #F1DE9C; }
+:root[data-skin="tsukuyomi"] .dock { background: rgba(10, 18, 36, .96); border-top: 2px solid #B08A2E; box-shadow: 0 -8px 24px rgba(0, 0, 0, .5); }
+
+/* 読むだけのもの：紺の札に細い金線 */
+:root[data-skin="tsukuyomi"] .readout, :root[data-skin="tsukuyomi"] .pcard, :root[data-skin="tsukuyomi"] .empty-hero, :root[data-skin="tsukuyomi"] .lost,
+:root[data-skin="tsukuyomi"] .more, :root[data-skin="tsukuyomi"] .setup, :root[data-skin="tsukuyomi"] .add-stops, :root[data-skin="tsukuyomi"] .cal-grid,
+:root[data-skin="tsukuyomi"] .stop, :root[data-skin="tsukuyomi"] .row, :root[data-skin="tsukuyomi"] .endday-ask, :root[data-skin="tsukuyomi"] .scan,
+:root[data-skin="tsukuyomi"] .road, :root[data-skin="tsukuyomi"] .bubble, :root[data-skin="tsukuyomi"] .qs-zones, :root[data-skin="tsukuyomi"] .qs-list li,
+:root[data-skin="tsukuyomi"] .van-body, :root[data-skin="tsukuyomi"] .guide-card, :root[data-skin="tsukuyomi"] .bye-card {
+  background: linear-gradient(180deg, #111D38, #0C1630); border-color: #6E5A2A; box-shadow: 0 6px 18px rgba(0, 0, 0, .45); }
+:root[data-skin="tsukuyomi"] .stop.next-one { box-shadow: 0 0 0 3px var(--accent), 0 0 18px rgba(227, 185, 60, .35); }
+
+/* 次の配達先：紺の札に金の帯 */
+:root[data-skin="tsukuyomi"] .next { --bg: #0E1830; --ink: #F1DE9C; background: linear-gradient(180deg, #13214A, #0C1630); border-color: #B08A2E;
+  box-shadow: 0 0 0 1px #000, 0 10px 28px rgba(0, 0, 0, .55), 0 0 24px rgba(227, 185, 60, .12); }
+:root[data-skin="tsukuyomi"] .next .eyebrow { background: var(--gold); color: #0A1222; }
+:root[data-skin="tsukuyomi"] .next .next-addr { color: #F8E9B4; border-bottom-color: #6E5A2A; font-family: var(--font-display); }
+:root[data-skin="tsukuyomi"] .next .btn { background: #0E1830; color: var(--ink); border-color: #B08A2E; box-shadow: 0 3px 0 #000; }
+:root[data-skin="tsukuyomi"] .next .btn.go { background: var(--gold); color: #0A1222; }
+:root[data-skin="tsukuyomi"] .next .btn.fin { background: #F1DE9C; color: #0A1222; }
+:root[data-skin="tsukuyomi"] .next .multi, :root[data-skin="tsukuyomi"] .next .linkbtn, :root[data-skin="tsukuyomi"] .next .seat-name,
+:root[data-skin="tsukuyomi"] .next .mz { color: var(--ink); }
+:root[data-skin="tsukuyomi"] .next .seat { background: #142041; border-color: #6E5A2A; }
+:root[data-skin="tsukuyomi"] .next .seat .eyebrow, :root[data-skin="tsukuyomi"] .next .next-stat { background: transparent; color: var(--muted); }
+:root[data-skin="tsukuyomi"] .next .mvan { border-color: #B08A2E; }
+:root[data-skin="tsukuyomi"] .next .mz { border-color: rgba(241, 222, 156, .3); }
+:root[data-skin="tsukuyomi"] .next .mz.on { color: #0A1222; border-color: #B08A2E; }
+:root[data-skin="tsukuyomi"] .next .mwall { background: #B08A2E; }
+
+/* そのほか、明るい紙が前提だった所 */
+:root[data-skin="tsukuyomi"] .money, :root[data-skin="tsukuyomi"] .cal-e, :root[data-skin="tsukuyomi"] .road-cap .earn b,
+:root[data-skin="tsukuyomi"] .guide-card .bubble b { color: var(--accent); }
+:root[data-skin="tsukuyomi"] .road-cap .earn { background: transparent; color: var(--ink); border-color: #B08A2E; }
+:root[data-skin="tsukuyomi"] .toast { background: #0A1222; color: var(--ink); border-color: #B08A2E; }
+:root[data-skin="tsukuyomi"] .qs-big.cam { background: var(--gold); color: #0A1222; border-color: #7A5A12; }
+:root[data-skin="tsukuyomi"] .res-main { background: linear-gradient(180deg, #13214A, #0C1630); border-color: #B08A2E; }
+:root[data-skin="tsukuyomi"] .res-main .res-lab, :root[data-skin="tsukuyomi"] .res-big { color: var(--ink); }
+:root[data-skin="tsukuyomi"] .res-big em { background: var(--gold); -webkit-background-clip: text; background-clip: text; color: transparent; }
+:root[data-skin="tsukuyomi"] .res-money .res-lab, :root[data-skin="tsukuyomi"] .res-money { color: #0A1222; }
+:root[data-skin="tsukuyomi"] input, :root[data-skin="tsukuyomi"] textarea { border-color: #6E5A2A; }
+:root[data-skin="tsukuyomi"] .zone { border-color: #6E5A2A; }
+:root[data-skin="tsukuyomi"] .btn.work-start, :root[data-skin="tsukuyomi"] .qs-foot .btn[data-action="work-start"] { background: #1D7A4C; color: #FFFFFF; border-color: #B08A2E; }
+:root[data-skin="tsukuyomi"] :focus-visible { outline-color: #F7DE7A; }
 </style>
 
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <h1>積み込みマップ</h1>
+      <img class="skin-mark" src="tsukuyomi-mark.png" alt="" width="44" height="44">
+      <h1>月詠map</h1>
       <span class="date" id="date"></span>
     </div>
     <button class="help-btn" id="help-btn" data-action="guide"><span aria-hidden="true">？</span>使い方</button>
@@ -1059,6 +1160,13 @@ body {
         <span style="font-size:0.85rem;font-weight:700">積地（出発地点）</span>
         <p class="note" id="depot-note"></p>
         <div class="opts"><button class="btn small" data-action="depot-pick">地図で選ぶ</button><button class="btn small" id="depot-clear" data-action="depot-clear">消す</button></div>
+      </div>
+      <div class="field">
+        <span style="font-size:0.85rem;font-weight:700">着せ替え</span>
+        <div class="opts skin-pick" role="group" aria-label="着せ替え">
+          <button type="button" class="opt skin-opt" data-skin-pick="" aria-pressed="true"><i class="sw sw-kraft"></i>段ボール</button>
+          <button type="button" class="opt skin-opt" data-skin-pick="tsukuyomi" aria-pressed="false"><i class="sw sw-moon"></i>月詠（夜と金）</button>
+        </div>
       </div>
       <div class="field">
         <label for="city">ナビ用に住所の前につける地名</label>
@@ -4730,7 +4838,7 @@ body {
       qsLive("伝票のお届け先を枠に入れて、丸ボタン（画面のどこでも）をタップ");
       renderQs();
     }, function (e) {
-      qsCamFail(e && e.name === "NotAllowedError" ? "カメラの使用が許可されていません（スマホの設定 → アプリ → 積み込みマップ → 権限 → カメラ）" : "カメラを起動できませんでした");
+      qsCamFail(e && e.name === "NotAllowedError" ? "カメラの使用が許可されていません（スマホの設定 → アプリ → 月詠map → 権限 → カメラ）" : "カメラを起動できませんでした");
     });
   }
   function qsCamFail(m) {
@@ -5019,7 +5127,7 @@ body {
 
   /* ---------- 使い方ガイド：ハコくんが画面を指さしながら順番に案内する ---------- */
   var GUIDE = [
-    { sel: null, t: "ボクはハコくん！<b>積み込みマップ</b>の使い方を案内するよ〜。" },
+    { sel: null, t: "ボクはハコくん！<b>月詠map</b>の使い方を案内するよ〜。" },
     { sel: "#dock-main", t: "まずはここ！<b>伝票を撮って並べる</b>を押して伝票を撮ると、住所を読んで配達先に追加するよ。撮ったあとに<b>荷姿</b>と<b>置いた場所</b>を選んでね。" },
     { sel: "#rec-manual-btn", t: "読み取れないときは<b>手で入力</b>から住所を打ち込めるよ。読み取った住所も、あとからタップで直せるよ。" },
     { sel: ".modes", t: "上のタブで画面を切り替えるよ。<b>配達順</b>＝次に行く所、<b>地図</b>＝今日のルート、<b>積み込み・探す</b>＝荷物の置き場所、<b>記録</b>＝毎日の件数・稼ぎ・時間。" },
@@ -5089,6 +5197,26 @@ body {
   restoreDraft();
   /* 初めて開いたときは、ハコくんの使い方ガイドを出す */
   try { if (!localStorage.getItem("tsumikomi-guided") && !rec.open) setTimeout(guideOpen, 900); } catch (e) {}
+})();
+</script>
+<script>
+/* 着せ替え（設定の中のボタン）。選んだ見た目はこのスマホに覚えておく */
+(function () {
+  var root = document.documentElement, meta = document.querySelector('meta[name="theme-color"]');
+  function apply(skin) {
+    if (skin) root.setAttribute("data-skin", skin); else root.removeAttribute("data-skin");
+    if (meta) meta.setAttribute("content", skin === "tsukuyomi" ? "#070D1A" : "#C9A06B");
+    document.querySelectorAll("[data-skin-pick]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-skin-pick") === skin)); });
+  }
+  apply(root.getAttribute("data-skin") || "");
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-skin-pick]");
+    if (!b) return;
+    var skin = b.getAttribute("data-skin-pick");
+    apply(skin);
+    try { if (skin) localStorage.setItem("tsumikomi-skin", skin); else localStorage.removeItem("tsumikomi-skin"); } catch (err) {}
+    window.dispatchEvent(new Event("resize")); /* 地図の色を描き直す */
+  });
 })();
 </script>
 <script>

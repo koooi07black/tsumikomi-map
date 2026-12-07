@@ -21,7 +21,7 @@ jobs:
       - name: 公開するファイルだけ集める
         run: |
           mkdir _site
-          cp -r index.html sw.js geo.json manifest.webmanifest icon-*.png ocr paddle _site/
+          cp -r index.html sw.js geo.json manifest.webmanifest icon-*.png tsukuyomi-mark.png ocr paddle _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

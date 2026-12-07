@@ -1,10 +1,10 @@
 {
- "name": "積み込みマップ",
- "short_name": "積み込みマップ",
+ "name": "月詠map",
+ "short_name": "月詠map",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#C9A06B",
+ "background_color": "#070D1A",
  "theme_color": "#C9A06B",
  "icons": [
   {
