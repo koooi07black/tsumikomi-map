@@ -23,7 +23,7 @@ jobs:
           mkdir _site
           cp -r index.html sw.js geo.json manifest.webmanifest icon-*.png ocr paddle _site/
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
       - id: deployment
