@@ -801,7 +801,7 @@ body {
 .pick-label, .van-label, .zgrid-cap { color: var(--ink); opacity: 0.85; }
 
 /* ---- 次の配達先：いちばん大事なので「送り状」そのものの見た目に ---- */
-.next { --bg: #F6F3EA; --ink: #1F1A15; background: var(--surface); color: var(--ink); border: 3px solid var(--ink); border-radius: 6px;
+.next { --bg: #F6F3EA; --ink: #1F1A15; --surface: #F6F3EA; --muted: #5B4A36; --line: #C8B48F; --press: #1F1A15; background: var(--surface); color: var(--ink); border: 3px solid var(--ink); border-radius: 6px;
   box-shadow: 6px 8px 0 rgba(31, 26, 21, 0.28); padding: 0 0 14px; overflow: hidden; gap: 10px; }
 :root[data-theme="dark"] .next { --bg: #F6F3EA; --ink: #1F1A15; }
 .next > *:not(.eyebrow) { margin-inline: 14px; }
@@ -940,6 +940,16 @@ body {
 .btn.voice-btn { flex: none; min-height: 48px; padding: 0 12px; gap: 4px; }
 .btn.voice-btn svg { width: 20px; height: 20px; }
 .btn.voice-btn.on { background: #C23C2A; color: #FFFFFF; border-color: var(--ink); animation: blink 1.2s ease-in-out infinite; }
+/* 単価をワンタップで選ぶボタン */
+.price-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.price-chips .pc-lab, .price-list .pc-lab { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+.price-list { display: flex; flex-direction: column; gap: 6px; }
+.btn.price-chip, .opt.price-chip { min-height: 40px; padding: 0 12px; border-radius: 999px; font-weight: 700; font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+.opt.price-chip.add { min-width: 40px; padding: 0; }
+.price-item { display: inline-flex; align-items: center; gap: 2px; }
+.price-x { width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--surface); color: var(--muted); font-weight: 700; }
+.price-in .btn { flex: none; min-height: 56px; }
+.next .price-chips .pc-lab { color: var(--muted); }
 .next-status { display: flex; gap: 8px; }
 .next-status .btn { flex: 1; min-height: 40px; }
 .next .next-status .btn[aria-pressed="true"] { background: #2F6FDE; color: #FFFFFF; }
@@ -1009,7 +1019,7 @@ body {
 :root[data-skin="tsukuyomi"] .stop.next-one { box-shadow: 0 0 0 3px var(--accent), 0 0 18px rgba(227, 185, 60, .35); }
 
 /* 次の配達先：紺の札に金の帯 */
-:root[data-skin="tsukuyomi"] .next { --bg: #0E1830; --ink: #F1DE9C; background: linear-gradient(180deg, #13214A, #0C1630); border-color: #B08A2E;
+:root[data-skin="tsukuyomi"] .next { --bg: #0E1830; --ink: #F1DE9C; --surface: #0E1830; --muted: #B9A46A; --line: #3B4870; --press: #000; background: linear-gradient(180deg, #13214A, #0C1630); border-color: #B08A2E;
   box-shadow: 0 0 0 1px #000, 0 10px 28px rgba(0, 0, 0, .55), 0 0 24px rgba(227, 185, 60, .12); }
 :root[data-skin="tsukuyomi"] .next .eyebrow { background: var(--gold); color: #0A1222; }
 :root[data-skin="tsukuyomi"] .next .next-addr { color: #F8E9B4; border-bottom-color: #6E5A2A; font-family: var(--font-display); }
@@ -1060,6 +1070,7 @@ body {
   padding: 6px 16px 7px 44px; border: 2.5px solid var(--ink); border-radius: 999px; transform: none; box-shadow: 0 3px 0 var(--press); color: var(--ink); }
 :root[data-skin="panda"] .brand h1::before, :root[data-skin="panda"] .brand h1::after { display: none; }
 :root[data-skin="panda"] .res-main { background: var(--cargo); }
+:root[data-skin="panda"] .next { --surface: #FFFFFF; --muted: #555555; --line: #CFCFCF; }
 
 :root[data-skin="tsukuyomi"] .btn.work-start, :root[data-skin="tsukuyomi"] .qs-foot .btn[data-action="work-start"] { background: #1D7A4C; color: #FFFFFF; border-color: #B08A2E; }
 :root[data-skin="tsukuyomi"] :focus-visible { outline-color: #F7DE7A; }
@@ -1291,11 +1302,11 @@ body {
 <div class="toast" id="toast" role="status" hidden></div>
 <div class="bye" id="price-dlg" hidden role="dialog" aria-modal="true" aria-labelledby="price-title">
   <div class="bye-card memo-card">
-    <h2 id="price-title">1個あたりの単価</h2>
-    <p class="note">入れておくと、配達完了のたびに稼ぎが貯まっていきます。入れなくても使えます。</p>
-    <div class="price-in"><span>¥</span><input id="price-input" type="number" inputmode="numeric" min="0" step="1" placeholder="例：150" autocomplete="off"><span>／個</span></div>
-    <div class="pair"><button class="btn" data-action="price-cancel">やめる</button><button class="btn solid" data-action="price-save">保存</button></div>
-    <button class="btn small danger" id="price-clear" data-action="price-clear">単価を消す</button>
+    <h2 id="price-title">単価（1個あたり）</h2>
+    <p class="note">よく使う単価を登録しておくと、「次の配達先」でワンタップで選べます。選ばなかった荷物は「いつもの単価」で計算します。</p>
+    <div class="price-list" id="price-list"></div>
+    <div class="price-in"><span>¥</span><input id="price-input" type="number" inputmode="numeric" min="0" step="1" placeholder="例：180" autocomplete="off"><button class="btn solid" data-action="price-save">登録</button></div>
+    <div class="pair"><button class="btn small danger" id="price-clear" data-action="price-clear">いつもの単価を外す</button><button class="btn" data-action="price-cancel">閉じる</button></div>
   </div>
 </div>
 <div class="bye" id="bye" hidden role="dialog" aria-modal="true" aria-labelledby="bye-title">
@@ -1862,7 +1873,7 @@ body {
     lines.forEach(function (l) { var p = splitTime(l[0]); st.stops.push({ id: uid(), addr: p.addr, time: p.time, zone: l[1], kind: l[2], done: false }); });
     return st;
   }
-  function emptyState() { return { v: 2, sample: false, day: today(), city: "", areas: [], placements: {}, counts: {}, done: {}, stops: [], lastDone: [], order: "near", ocr: "claude", ocrV: 2, memos: (state && !state.sample && state.memos) || {}, history: (state && !state.sample && state.history) || {}, unitPrice: (state && !state.sample && state.unitPrice) || 0, pins: (state && !state.sample && state.pins) || {}, depot: state && !state.sample ? state.depot : undefined }; }
+  function emptyState() { return { v: 2, sample: false, day: today(), city: "", areas: [], placements: {}, counts: {}, done: {}, stops: [], lastDone: [], order: "near", ocr: "claude", ocrV: 2, memos: (state && !state.sample && state.memos) || {}, history: (state && !state.sample && state.history) || {}, unitPrice: (state && !state.sample && state.unitPrice) || 0, prices: (state && !state.sample && state.prices) || [], pins: (state && !state.sample && state.pins) || {}, depot: state && !state.sample ? state.depot : undefined }; }
 
   var canSave = true;
   function load() {
@@ -1883,6 +1894,8 @@ body {
       o.memos = o.memos && typeof o.memos === "object" ? o.memos : {};
       o.history = o.history && typeof o.history === "object" ? o.history : {};
       o.unitPrice = Number(o.unitPrice) > 0 ? Number(o.unitPrice) : 0;
+      o.prices = Array.isArray(o.prices) ? o.prices.map(Number).filter(function (n) { return n > 0; }) : [];
+      if (!o.prices.length && o.unitPrice) o.prices = [o.unitPrice];
       o.pins = o.pins && typeof o.pins === "object" ? o.pins : {};
       for (var z in o.placements) {
         o.placements[z] = (o.placements[z] || []).map(function (x) { return typeof x === "string" ? { a: x, k: null } : x; });
@@ -2027,21 +2040,21 @@ body {
         '<span class="road-truck' + (hakoJump ? " go" : "") + '" style="left:calc(22px + (100% - 74px) * ' + (done / total) + ')">' + TRUCK + "</span>" +
         '<svg class="road-goal" viewBox="0 0 26 28"><path d="M4 26 V3" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><path d="M5 4 h16 l-4 5 l4 5 h-16 z" fill="#D93A2B"/></svg></div>' +
         '<div class="road-cap"><span>今日の配達 <b>' + state.stops.filter(isDelivered).length + "</b> / " + total + "件" + (absentCount() ? "（不在" + absentCount() + "）" : "") + "</span>" +
-        (state.unitPrice ? '<button class="earn' + (hakoJump ? " up" : "") + '" data-action="price-open" aria-label="単価を変える">今日の稼ぎ <b>' + yen(state.stops.filter(isDelivered).length * state.unitPrice) + "</b></button>"
+        (hasPrice() ? '<button class="earn' + (hakoJump ? " up" : "") + '" data-action="price-open" aria-label="単価を変える">今日の稼ぎ <b>' + yen(earnToday()) + "</b></button>"
           : '<button class="price-btn" data-action="price-open">¥ 単価を入れる</button>') + "</div>";
     }
     hakoJump = false;
     return h;
   }
-  function stampDone(all) {
+  function stampDone(all, amount) {
     var s = document.createElement("div");
     s.className = "stamp"; s.textContent = "済"; s.setAttribute("aria-hidden", "true");
     document.body.appendChild(s);
     setTimeout(function () { s.remove(); }, 1200);
-    coinUp(state.unitPrice || 0);
+    coinUp(amount === undefined ? state.unitPrice || 0 : amount);
     if (all) confetti();
     /* 単価がまだなら、最初の1回だけ「入れるとお金が貯まる」と知らせる */
-    if (!state.unitPrice && !priceHinted) { priceHinted = true; setTimeout(function () { toast("単価を入れると、稼ぎが貯まっていくよ（ゲージの横の「単価を入れる」）"); }, 1300); }
+    if (!hasPrice() && !priceHinted) { priceHinted = true; setTimeout(function () { toast("単価を入れると、稼ぎが貯まっていくよ（ゲージの横の「単価を入れる」）"); }, 1300); }
   }
   var priceHinted = false;
   function yen(n) { return "¥" + Math.round(n || 0).toLocaleString("ja-JP"); }
@@ -2117,7 +2130,7 @@ body {
     if (!state.startAt && !done) return;
     var day = state.startAt ? dayOf(state.startAt) : (state.day || today());
     var H = state.history || (state.history = {});
-    H[day] = { start: state.startAt || null, end: endAt || null, done: done, total: state.stops.length, price: state.unitPrice || 0, earn: done * (state.unitPrice || 0) };
+    H[day] = { start: state.startAt || null, end: endAt || null, done: done, total: state.stops.length, price: state.unitPrice || 0, earn: earnToday() };
   }
   /* カレンダー：今日の分は、まだ業務終了していなくても今の数字を出す */
   var cal = { y: 0, m: 0, sel: null };
@@ -2126,7 +2139,7 @@ body {
     var liveDay = state.startAt ? dayOf(state.startAt) : today();
     if (key === liveDay && !state.sample && (state.startAt || state.stops.some(function (s) { return s.done; }))) {
       var done = state.stops.filter(isDelivered).length;
-      return { start: state.startAt || null, end: null, done: done, total: state.stops.length, price: state.unitPrice || 0, earn: done * (state.unitPrice || 0), live: true };
+      return { start: state.startAt || null, end: null, done: done, total: state.stops.length, price: state.unitPrice || 0, earn: earnToday(), live: true };
     }
     return r || null;
   }
@@ -2165,7 +2178,7 @@ body {
       '<div class="cal-sum"><div><span>働いた日</span><b>' + sum.n + "</b>日</div><div><span>配達</span><b>" + sum.done + "</b>件</div>" +
       (sum.earn ? '<div><span>稼ぎ</span><b class="money">' + yen(sum.earn) + "</b></div>" : "") + "</div>" +
       '<div class="cal-grid">' + cells + "</div>" +
-      (detail || '<p class="note">日付をタップすると、その日の開始・終了時間と配達件数' + (state.unitPrice ? "・稼ぎ" : "") + "が見られます。記録は「業務終了！」を押した日に残ります。</p>");
+      (detail || '<p class="note">日付をタップすると、その日の開始・終了時間と配達件数' + (hasPrice() ? "・稼ぎ" : "") + "が見られます。記録は「業務終了！」を押した日に残ります。</p>");
   }
   function confetti() {
     var box = document.createElement("div"), cols = ["#F2B705", "#D93A2B", "#2F6FDE", "#1E9E6A", "#9B4DCA", "#C59A62"], h = "";
@@ -2302,6 +2315,34 @@ body {
   var ST_NAME = { absent: "不在", redeliv: "再配達", pickup: "集荷" };
   function isDelivered(s) { return s.done && s.st !== "absent"; }
   function stTag(s) { return s.st && ST_NAME[s.st] ? '<span class="st-tag st-' + s.st + '">' + ST_NAME[s.st] + "</span>" : ""; }
+  /* 単価：よく使う値段（state.prices）を登録しておき、荷物ごとにワンタップで選ぶ。選ばなかった荷物は「いつもの単価」 */
+  function priceOf(s) { return s.price > 0 ? s.price : (state.unitPrice || 0); }
+  function hasPrice() { return state.unitPrice > 0 || state.stops.some(function (s) { return s.price > 0; }); }
+  function earnToday() { return state.stops.filter(isDelivered).reduce(function (a, s) { return a + priceOf(s); }, 0); }
+  function priceChips(s) {
+    var ps = state.prices || [];
+    if (!ps.length) return "";
+    var cur = priceOf(s);
+    return '<div class="price-chips"><span class="pc-lab">単価</span>' + ps.map(function (p) {
+      return '<button class="opt price-chip" data-action="stop-price" data-id="' + s.id + '" data-price="' + p + '" aria-pressed="' + (cur === p) + '">' + yen(p) + "</button>";
+    }).join("") + '<button class="opt price-chip add" data-action="price-open" aria-label="単価を登録・変更">＋</button></div>';
+  }
+  function addPrice(p) {
+    var ps = (state.prices || []).filter(function (x) { return x !== p; });
+    ps.push(p);
+    ps.sort(function (a, b) { return b - a; });
+    state.prices = ps.slice(0, 8);
+  }
+  function renderPriceDlg() {
+    var ps = state.prices || [];
+    $("#price-list").innerHTML = ps.length
+      ? '<span class="pc-lab">登録した単価（押すと「いつもの単価」になります）</span><div class="opts">' + ps.map(function (p) {
+          return '<span class="price-item"><button class="opt price-chip" data-action="price-pick" data-price="' + p + '" aria-pressed="' + (state.unitPrice === p) + '">' + yen(p) + (state.unitPrice === p ? "（いつもの）" : "") + "</button>" +
+            '<button class="price-x" data-action="price-del" data-price="' + p + '" aria-label="' + yen(p) + 'を消す">×</button></span>';
+        }).join("") + "</div>"
+      : '<span class="pc-lab">まだ登録がありません。下に金額を入れて「登録」を押してください（例：180、150）。</span>';
+    $("#price-clear").hidden = !state.unitPrice;
+  }
   function absentCount() { return state.stops.filter(function (s) { return s.done && s.st === "absent"; }).length; }
   function stopById(id) { for (var i = 0; i < state.stops.length; i++) if (state.stops[i].id === id) return state.stops[i]; return null; }
   function lastDoneStop() {
@@ -2439,7 +2480,7 @@ body {
     $("#photo-dlg").hidden = true;
     var n = scan.queue.length + withPhoto.length;
     var m = state.stops.length;
-    var workAt = state.startAt, endAt = Date.now(), doneN = state.stops.filter(isDelivered).length;
+    var workAt = state.startAt, endAt = Date.now(), doneN = state.stops.filter(isDelivered).length, earnAll = earnToday();
     /* リザルト用：これまでの最高件数と、今月の合計（今日の分を足す前） */
     var todayKey = workAt ? dayOf(workAt) : today(), H0 = state.history || {}, prevBest = 0, monthN = 0, monthDays = 0, monthEarn = 0, mk = todayKey.slice(0, 7);
     Object.keys(H0).forEach(function (k) {
@@ -2465,7 +2506,7 @@ body {
     save();
     var workMin = workAt ? Math.max(0, Math.round((endAt - workAt) / 60000)) : 0;
     /* リザルト：今日やれたことを大きく */
-    var earn = doneN * (state.unitPrice || 0), per = workMin && doneN ? Math.round(workMin / doneN * 10) / 10 : 0;
+    var earn = earnAll, per = workMin && doneN ? Math.round(workMin / doneN * 10) / 10 : 0;
     var badges = [];
     if (doneN && prevBest && doneN > prevBest) badges.push('<span class="rb best">自己ベスト更新！（前は' + prevBest + "個）</span>");
     else if (doneN && !prevBest) badges.push('<span class="rb best">はじめての記録！</span>');
@@ -2593,6 +2634,7 @@ body {
       '<button class="btn fin" data-action="stop-done" data-id="' + s.id + '">' + (s.st === "pickup" ? "集荷完了" : "配達完了") + "</button></div>" +
       '<div class="next-status"><button class="btn small st-btn" data-action="stop-absent" data-id="' + s.id + '">不在</button>' +
       '<button class="btn small st-btn" data-action="stop-pickup" data-id="' + s.id + '" aria-pressed="' + (s.st === "pickup") + '">' + (s.st === "pickup" ? "集荷をやめる" : "集荷にする") + "</button></div>" +
+      priceChips(s) +
       '<div class="next-links"><button class="linkbtn" data-action="map-show" data-id="' + s.id + '">地図</button>' +
       '<button class="linkbtn" data-action="memo-edit" data-id="' + s.id + '">メモ</button>' +
       (s.photo ? '<button class="linkbtn" data-action="photo-open" data-id="' + s.id + '">伝票の写真</button>' : "") +
@@ -2706,6 +2748,7 @@ body {
         : '<div class="acts"><a class="btn small" href="' + esc(navUrl([s])) + '" target="_blank" rel="noopener">ナビ</a>' +
           '<button class="btn small ' + (s.done ? "back" : "ok") + '" data-action="stop-done" data-id="' + s.id + '" aria-pressed="' + s.done + '" aria-label="' + (s.done ? "未完了に戻す" : "配達完了にする") + '">' + (s.done ? "戻す" : "完了") + "</button></div>";
       if (s.st) meta = stTag(s) + meta;
+      if ((state.prices || []).length > 1 && priceOf(s)) meta += '<span class="row-price">' + yen(priceOf(s)) + "</span>";
       return '<li class="stop' + (s.done ? " done" : "") + (s.st === "absent" && s.done ? " absent" : "") + (s === first ? " next-one" : "") + '"><span class="no">' + (r.i + 1) + "</span>" +
         '<div style="min-width:0">' + (rowEdit === s.id && rowDraft
           ? '<div class="row-editor"><label class="fld-label" for="row-ed-' + s.id + '">住所</label><textarea class="qs-ed row-ed" id="row-ed-' + s.id + '" rows="2">' + esc(rowDraft.addr) + "</textarea>" +
@@ -2726,7 +2769,7 @@ body {
           '<button class="rbtn" data-action="memo-edit" data-id="' + s.id + '">メモ</button>' +
           (s.photo ? '<button class="rbtn" data-action="photo-open" data-id="' + s.id + '">伝票の写真</button>' : "") +
           '<button class="rbtn" data-action="row-edit" data-id="' + s.id + '">直す（住所・荷姿・場所）</button>' +
-          '<button class="rbtn del" data-action="row-del" data-id="' + s.id + '">消す</button></div>' : "") +
+          '<button class="rbtn del" data-action="row-del" data-id="' + s.id + '">消す</button></div>' + priceChips(s) : "") +
         "</div>" + acts + "</li>";
     }).join("");
   }
@@ -2914,7 +2957,7 @@ body {
           /* 不在だった荷物を、その場で渡せた */
           delete st.st; st.doneAt = Date.now();
           hakoJump = true;
-          stampDone(!state.stops.some(function (x) { return !x.done; }));
+          stampDone(!state.stops.some(function (x) { return !x.done; }), priceOf(st));
           touch();
           break;
         }
@@ -2928,7 +2971,7 @@ body {
             if (state.lastDone.length > 30) state.lastDone.shift();
             showUndo(st);
             hakoJump = true;
-            stampDone(!state.stops.some(function (x) { return !x.done; }));
+            stampDone(!state.stops.some(function (x) { return !x.done; }), priceOf(st));
           } else {
             $("#undo").hidden = true;
             toast("「" + st.addr + "」を未完了に戻しました");
@@ -3009,17 +3052,41 @@ body {
       case "qs-kind": qsSet(id, "kind", b.getAttribute("data-kind")); return;
       case "qs-fix": var fi = qsItem(id); if (fi) fi.fixed = true; if (qs.editId === id) { qs.editId = null; toast("直しました"); } renderQs(); return;
       case "price-open":
-        $("#price-input").value = state.unitPrice ? String(state.unitPrice) : "";
-        $("#price-clear").hidden = !state.unitPrice;
+        $("#price-input").value = "";
+        renderPriceDlg();
         $("#price-dlg").hidden = false;
-        setTimeout(function () { $("#price-input").focus(); }, 30);
+        if (!(state.prices || []).length) setTimeout(function () { $("#price-input").focus(); }, 30);
         return;
       case "price-cancel": $("#price-dlg").hidden = true; return;
-      case "price-clear": state.unitPrice = 0; save(); $("#price-dlg").hidden = true; toast("単価を消しました"); break;
+      case "price-clear": state.unitPrice = 0; save(); renderPriceDlg(); toast("いつもの単価を外しました（荷物ごとに選んだ単価は残ります）"); break;
       case "price-save":
         var pv = Math.round(Number(String($("#price-input").value).replace(/[^\d.]/g, "")));
-        state.unitPrice = pv > 0 ? pv : 0; save(); $("#price-dlg").hidden = true;
-        toast(state.unitPrice ? "単価を " + yen(state.unitPrice) + " にしました" : "単価を消しました");
+        if (!(pv > 0)) { toast("金額を入れてください"); return; }
+        addPrice(pv);
+        if (!state.unitPrice) state.unitPrice = pv;
+        $("#price-input").value = "";
+        save(); renderPriceDlg();
+        toast(yen(pv) + " を登録しました。ボタンを押すと「いつもの単価」になります");
+        break;
+      case "price-pick":
+        state.unitPrice = Number(b.getAttribute("data-price")) || 0;
+        save(); $("#price-dlg").hidden = true;
+        toast("いつもの単価を " + yen(state.unitPrice) + " にしました");
+        break;
+      case "price-del":
+        var dp = Number(b.getAttribute("data-price"));
+        state.prices = (state.prices || []).filter(function (p) { return p !== dp; });
+        if (state.unitPrice === dp) state.unitPrice = 0;
+        save(); renderPriceDlg(); toast(yen(dp) + " を消しました");
+        break;
+      case "stop-price":
+        var sp2 = stopById(id), pp = Number(b.getAttribute("data-price")) || 0;
+        if (sp2) {
+          if (sp2.price === pp) delete sp2.price; else sp2.price = pp;
+          if (sp2.price === state.unitPrice) delete sp2.price; /* いつもの単価と同じなら、個別には持たない */
+          touch();
+          toast("この荷物は " + yen(priceOf(sp2)) + " です");
+        }
         break;
       case "row-kind": if (rowDraft) rowDraft.kind = rowDraft.kind === b.getAttribute("data-kind") ? null : b.getAttribute("data-kind"); break;
       case "row-zone": if (rowDraft) rowDraft.zone = rowDraft.zone === b.getAttribute("data-zone") ? null : b.getAttribute("data-zone"); break;
@@ -3177,8 +3244,9 @@ body {
   $("#unit-price").addEventListener("change", function (ev) {
     var v = Math.round(Number(String(ev.target.value).replace(/[^\d.]/g, "")));
     state.unitPrice = v > 0 ? v : 0;
+    if (v > 0) addPrice(v);
     save(); render();
-    toast(state.unitPrice ? "単価を " + yen(state.unitPrice) + " にしました" : "単価を消しました");
+    toast(state.unitPrice ? "いつもの単価を " + yen(state.unitPrice) + " にしました" : "いつもの単価を外しました");
   });
   $("#q").addEventListener("input", function (ev) { query = ev.target.value; renderList(); });
   $("#show-done").addEventListener("change", function (ev) { showDone = ev.target.checked; renderStops(); });
