@@ -5416,11 +5416,14 @@ body {
     var phone = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
     var hint = phone && !standalone && !bkHintClosed;
     $("#bk-banner").hidden = !hint;
-    if (hint) $("#bk-banner-t").textContent = "ホーム画面に追加したアイコンから開くと、記録がずっと残ります";
+    if (hint) $("#bk-banner-t").textContent = inLine() ? "LINEの中で開いています。記録が消えやすいので、SafariやChromeで開き直してください"
+      : "ホーム画面に追加したアイコンから開くと、記録がずっと残ります";
   }
+  function inLine() { return /\bLine\//i.test(navigator.userAgent); }
   var bkHintClosed = false;
   function installHelp() {
     var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if (inLine()) { toast(ios ? "画面の右下（または右上）のメニュー →「Safariで開く」。開いたら、共有ボタン →「ホーム画面に追加」" : "右上の「︙」→「他のアプリで開く」→ Chrome。開いたら「︙」→「アプリをインストール」"); return; }
     toast(ios ? "Safariの共有ボタン（□に↑）→「ホーム画面に追加」。そのあとは、ホーム画面のアイコンから開いてください"
       : "Chromeの右上「︙」→「アプリをインストール」か「ホーム画面に追加」。そのあとは、ホーム画面のアイコンから開いてください");
   }
