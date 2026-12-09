@@ -2,7 +2,7 @@
 <title>月詠map</title>
 <script>
 /* 着せ替え：画面を描く前に、前回選んだ見た目にしておく */
-try { if (localStorage.getItem("tsumikomi-skin") === "tsukuyomi") document.documentElement.setAttribute("data-skin", "tsukuyomi"); } catch (e) {}
+try { var sk = localStorage.getItem("tsumikomi-skin"); if (sk === "tsukuyomi" || sk === "panda") document.documentElement.setAttribute("data-skin", sk); } catch (e) {}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -926,6 +926,24 @@ body {
   .coins .coin, .coin-rain .coin, .cu.done, .rb.best { animation-duration: .01s; }
 }
 
+/* ===================== 荷物の状態（不在・再配達・集荷） ===================== */
+.st-tag { display: inline-block; font-size: 0.75rem; font-weight: 700; line-height: 1.5; padding: 0 7px; border-radius: 5px; color: #FFFFFF; margin-right: 4px; vertical-align: middle; }
+.st-absent { background: #C23C2A; }
+.st-redeliv { background: #D9822B; }
+.st-pickup { background: #2F6FDE; }
+.stop.absent .no, .stop.absent > div:not(.acts) { opacity: 1; }
+.stop.absent .addr { text-decoration: none; }
+.stop.absent { border-color: #C23C2A; border-style: dashed; }
+.btn.st-redeliv-btn { background: #D9822B; border-color: var(--ink); color: #FFFFFF; }
+.voice-row { display: flex; gap: 8px; align-items: stretch; }
+.voice-row input { flex: 1; min-width: 0; }
+.btn.voice-btn { flex: none; min-height: 48px; padding: 0 12px; gap: 4px; }
+.btn.voice-btn svg { width: 20px; height: 20px; }
+.btn.voice-btn.on { background: #C23C2A; color: #FFFFFF; border-color: var(--ink); animation: blink 1.2s ease-in-out infinite; }
+.next-status { display: flex; gap: 8px; }
+.next-status .btn { flex: 1; min-height: 40px; }
+.next .next-status .btn[aria-pressed="true"] { background: #2F6FDE; color: #FFFFFF; }
+
 /* ===================== 着せ替え：月詠（夜空の紺と、浮き彫りの金） ===================== */
 .skin-mark { display: none; }
 .skin-opt .sw { width: 18px; height: 18px; border-radius: 50%; border: 2px solid currentColor; flex: none; }
@@ -1019,6 +1037,30 @@ body {
 :root[data-skin="tsukuyomi"] .res-money .res-lab, :root[data-skin="tsukuyomi"] .res-money { color: #0A1222; }
 :root[data-skin="tsukuyomi"] input, :root[data-skin="tsukuyomi"] textarea { border-color: #6E5A2A; }
 :root[data-skin="tsukuyomi"] .zone { border-color: #6E5A2A; }
+/* ===================== 着せ替え：パンダ（白黒のパンダと笹の壁紙） ===================== */
+.sw-panda { background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='4' cy='4' r='3' fill='%23111'/%3E%3Ccircle cx='16' cy='4' r='3' fill='%23111'/%3E%3Cellipse cx='7' cy='10' rx='2' ry='3' fill='%23111'/%3E%3Cellipse cx='13' cy='10' rx='2' ry='3' fill='%23111'/%3E%3Cellipse cx='10' cy='14' rx='1.6' ry='1.1' fill='%23111'/%3E%3C/svg%3E") center / 100% no-repeat; }
+:root[data-skin="panda"] {
+  --bg: #EEF3E4; --bg-deep: #DCE6CC; --surface: #FFFFFF; --ink: #151515; --muted: #4F5A44; --line: #C5D1B2;
+  --accent: #A6D65E; --tape: #FFFFFF; --van: #FFFFFF; --cargo: #F3F7EC; --tyre: #151515;
+  --ok: #2E7D4F; --danger: #C23C2A; --press: #151515;
+  --map-bg: #F3F7EC; --map-dot: #B9C7A4; --map-label: #3F4A35; --route: #2E7D4F;
+  --a0: #2F6FDE; --a1: #E0562B; --a2: #1E9E6A; --a3: #9B4DCA;
+  --a4: #B98100; --a5: #0F96A3; --a6: #D6457F; --a7: #6B7A2E;
+  color-scheme: light;
+}
+:root[data-skin="panda"] .money, :root[data-skin="panda"] .cal-e { color: #8A5E00; }
+:root[data-skin="panda"] body, :root[data-skin="panda"] .qs {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg opacity='.42'%3E%3Ccircle cx='31' cy='31' r='10' fill='%23151515'/%3E%3Ccircle cx='69' cy='31' r='10' fill='%23151515'/%3E%3Ccircle cx='50' cy='52' r='25' fill='%23fff' stroke='%23151515' stroke-width='2.5'/%3E%3Cellipse cx='40' cy='50' rx='6.5' ry='9' fill='%23151515' transform='rotate(-28 40 50)'/%3E%3Cellipse cx='60' cy='50' rx='6.5' ry='9' fill='%23151515' transform='rotate(28 60 50)'/%3E%3Ccircle cx='41' cy='48' r='2.2' fill='%23fff'/%3E%3Ccircle cx='59' cy='48' r='2.2' fill='%23fff'/%3E%3Cellipse cx='50' cy='60' rx='4' ry='2.8' fill='%23151515'/%3E%3Cpath d='M46 65 Q50 69 54 65' fill='none' stroke='%23151515' stroke-width='2' stroke-linecap='round'/%3E%3Cellipse cx='35' cy='60' rx='4' ry='2.5' fill='%23F4A6B5'/%3E%3Cellipse cx='65' cy='60' rx='4' ry='2.5' fill='%23F4A6B5'/%3E%3C/g%3E%3Cg opacity='.38' fill='%235A9A32'%3E%3Cpath d='M112 150 Q128 116 160 108 Q140 140 112 150Z'/%3E%3Cpath d='M118 152 Q150 150 172 164 Q140 170 118 152Z'/%3E%3Cpath d='M20 150 Q40 132 62 134 Q44 152 20 150Z'/%3E%3Crect x='136' y='20' width='7' height='60' rx='3'/%3E%3Crect x='134' y='46' width='11' height='3' rx='1.5' fill='%23426F24'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 180px 180px,
+    radial-gradient(ellipse at 50% 0%, #FFFFFF, transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+:root[data-skin="panda"] .brand h1 { background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='4' cy='4' r='3' fill='%23151515'/%3E%3Ccircle cx='16' cy='4' r='3' fill='%23151515'/%3E%3Ccircle cx='10' cy='11' r='7.5' fill='%23fff' stroke='%23151515' stroke-width='1'/%3E%3Cellipse cx='7' cy='10.5' rx='2' ry='2.8' fill='%23151515'/%3E%3Cellipse cx='13' cy='10.5' rx='2' ry='2.8' fill='%23151515'/%3E%3Cellipse cx='10' cy='14' rx='1.4' ry='1' fill='%23151515'/%3E%3C/svg%3E") 10px 50% / 26px no-repeat;
+  padding: 6px 16px 7px 44px; border: 2.5px solid var(--ink); border-radius: 999px; transform: none; box-shadow: 0 3px 0 var(--press); color: var(--ink); }
+:root[data-skin="panda"] .brand h1::before, :root[data-skin="panda"] .brand h1::after { display: none; }
+:root[data-skin="panda"] .res-main { background: var(--cargo); }
+
 :root[data-skin="tsukuyomi"] .btn.work-start, :root[data-skin="tsukuyomi"] .qs-foot .btn[data-action="work-start"] { background: #1D7A4C; color: #FFFFFF; border-color: #B08A2E; }
 :root[data-skin="tsukuyomi"] :focus-visible { outline-color: #F7DE7A; }
 </style>
@@ -1042,6 +1084,11 @@ body {
     <p>いまは見本です</p>
     <button class="btn solid" data-action="clear-sample">見本を消す</button>
   </div>
+  <div class="banner" id="bk-banner" hidden>
+    <p id="bk-banner-t">ホーム画面に追加したアイコンから開くと、記録がずっと残ります</p>
+    <button class="btn solid" data-bk="install">やり方</button>
+  </div>
+
   <div class="banner" id="old-banner" hidden>
     <p><span id="old-day"></span>の記録が残っています</p>
     <button class="btn solid" data-action="do-reset">今日を始める</button>
@@ -1137,7 +1184,7 @@ body {
         <button class="lbl" data-action="map-me" aria-label="現在地を表示">📍</button>
       </div>
       <div class="map-tattr" id="map-tattr" hidden>出典：地理院タイル</div>
-      <div class="map-legend" aria-hidden="true"><span><i style="background:var(--accent)"></i>午前</span><span><i style="background:var(--a3)"></i>時間指定</span><span><i style="background:var(--ink)"></i>指定なし</span><span><i class="sq" style="background:var(--route)"></i>積地</span></div>
+      <div class="map-legend" aria-hidden="true"><span><i style="background:var(--accent)"></i>午前</span><span><i style="background:var(--a3)"></i>時間指定</span><span><i style="background:var(--ink)"></i>指定なし</span><span><i style="background:#D9822B"></i>再配達</span><span><i style="background:#2F6FDE"></i>集荷</span><span><i style="background:#C23C2A"></i>不在</span><span><i class="sq" style="background:var(--route)"></i>積地</span></div>
     </div>
     <div id="map-sum"></div>
     <div id="map-card"></div>
@@ -1166,6 +1213,7 @@ body {
         <div class="opts skin-pick" role="group" aria-label="着せ替え">
           <button type="button" class="opt skin-opt" data-skin-pick="" aria-pressed="true"><i class="sw sw-kraft"></i>段ボール</button>
           <button type="button" class="opt skin-opt" data-skin-pick="tsukuyomi" aria-pressed="false"><i class="sw sw-moon"></i>月詠（夜と金）</button>
+          <button type="button" class="opt skin-opt" data-skin-pick="panda" aria-pressed="false"><i class="sw sw-panda"></i>パンダ</button>
         </div>
       </div>
       <div class="field">
@@ -1177,7 +1225,17 @@ body {
         <div class="add"><input id="unit-price" type="number" inputmode="numeric" min="0" step="1" placeholder="例：150" autocomplete="off"><span class="unit-yen">円</span></div>
         <p class="note">入れておくと、配達完了のたびに稼ぎが増えていきます（「記録」タブで日ごとに見られます）。空にすると表示しません。</p>
       </div>
-      <p class="note">記録はこのスマホの中だけに保存されます。ほかのスマホとは別々で、閉じても消えません。ホーム画面に追加したアイコンから開くと、いつも同じ記録が出ます。</p>
+      <div class="field bk">
+        <span style="font-size:0.85rem;font-weight:700">記録の保存</span>
+        <p class="note">ホーム画面のアイコンから開いていれば、記録は操作のたびに自動で保存されます。何日も開かなくても消えません。</p>
+        <p class="note"><b>消えるのは、ホーム画面のアイコンを削除したときと、機種変更のときだけ</b>です。その前にだけ、下の「バックアップを保存」でLINEの自分あてやファイルに保存しておくと、あとで戻せます。</p>
+        <div class="opts">
+          <button type="button" class="btn small solid" data-bk="save">バックアップを保存</button>
+          <button type="button" class="btn small" data-bk="load">バックアップから戻す</button>
+        </div>
+        <p class="note" id="bk-last"></p>
+        <input type="file" id="bk-file" accept=".json,application/json,text/plain" hidden>
+      </div>
       <p class="note" id="storage-note" hidden>このブラウザでは記録を保存できない設定になっています（プライベートブラウズなど）。ページを閉じると記録が消えます。</p>
     </div>
   </details>
@@ -1834,8 +1892,42 @@ body {
     } catch (e) { return null; }
   }
   function saveLocal() {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); canSave = true; }
+    var json = JSON.stringify(state);
+    try { localStorage.setItem(KEY, json); canSave = true; }
     catch (e) { canSave = false; }
+    mirrorPut(json);
+  }
+  /* 予備の保存先（IndexedDB）にも同じ記録を書いておく。片方が消えても、開いたときにもう片方から自動で戻す */
+  var mirrorDb = null;
+  function mirrorOpen() {
+    if (mirrorDb) return mirrorDb;
+    mirrorDb = new Promise(function (res, rej) {
+      if (!window.indexedDB) { rej(new Error("no idb")); return; }
+      var r = indexedDB.open("tsumikomi-store", 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore("kv"); };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { rej(r.error); };
+    });
+    mirrorDb.catch(function () { mirrorDb = null; });
+    return mirrorDb;
+  }
+  var mirrorTimer = null, mirrorJson = null;
+  function mirrorPut(json) {
+    mirrorJson = json;
+    clearTimeout(mirrorTimer);
+    mirrorTimer = setTimeout(function () {
+      var j = mirrorJson;
+      mirrorOpen().then(function (db) { db.transaction("kv", "readwrite").objectStore("kv").put(j, KEY); }).catch(function () {});
+    }, 300);
+  }
+  function mirrorGet() {
+    return mirrorOpen().then(function (db) {
+      return new Promise(function (res) {
+        var q = db.transaction("kv").objectStore("kv").get(KEY);
+        q.onsuccess = function () { res(q.result || null); };
+        q.onerror = function () { res(null); };
+      });
+    }).catch(function () { return null; });
   }
   function save() {
     state.savedAt = Date.now();
@@ -1934,8 +2026,8 @@ body {
       h += '<div class="road" aria-hidden="true"><div class="road-line"><div class="road-fill" style="width:' + pct + '%"></div></div>' +
         '<span class="road-truck' + (hakoJump ? " go" : "") + '" style="left:calc(22px + (100% - 74px) * ' + (done / total) + ')">' + TRUCK + "</span>" +
         '<svg class="road-goal" viewBox="0 0 26 28"><path d="M4 26 V3" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><path d="M5 4 h16 l-4 5 l4 5 h-16 z" fill="#D93A2B"/></svg></div>' +
-        '<div class="road-cap"><span>今日の配達 <b>' + done + "</b> / " + total + "件</span>" +
-        (state.unitPrice ? '<button class="earn' + (hakoJump ? " up" : "") + '" data-action="price-open" aria-label="単価を変える">今日の稼ぎ <b>' + yen(done * state.unitPrice) + "</b></button>"
+        '<div class="road-cap"><span>今日の配達 <b>' + state.stops.filter(isDelivered).length + "</b> / " + total + "件" + (absentCount() ? "（不在" + absentCount() + "）" : "") + "</span>" +
+        (state.unitPrice ? '<button class="earn' + (hakoJump ? " up" : "") + '" data-action="price-open" aria-label="単価を変える">今日の稼ぎ <b>' + yen(state.stops.filter(isDelivered).length * state.unitPrice) + "</b></button>"
           : '<button class="price-btn" data-action="price-open">¥ 単価を入れる</button>') + "</div>";
     }
     hakoJump = false;
@@ -2021,7 +2113,7 @@ body {
   function dayOf(ts) { var d = new Date(ts); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   function recordDay(endAt) {
     if (state.sample) return;
-    var done = state.stops.filter(function (s) { return s.done; }).length;
+    var done = state.stops.filter(isDelivered).length;
     if (!state.startAt && !done) return;
     var day = state.startAt ? dayOf(state.startAt) : (state.day || today());
     var H = state.history || (state.history = {});
@@ -2033,7 +2125,7 @@ body {
     var H = state.history || {}, r = H[key];
     var liveDay = state.startAt ? dayOf(state.startAt) : today();
     if (key === liveDay && !state.sample && (state.startAt || state.stops.some(function (s) { return s.done; }))) {
-      var done = state.stops.filter(function (s) { return s.done; }).length;
+      var done = state.stops.filter(isDelivered).length;
       return { start: state.startAt || null, end: null, done: done, total: state.stops.length, price: state.unitPrice || 0, earn: done * (state.unitPrice || 0), live: true };
     }
     return r || null;
@@ -2206,6 +2298,11 @@ body {
     return u;
   }
   function nextStops() { return state.stops.filter(function (s) { return !s.done; }); }
+  /* 荷物の状態（GODOORを参考）：不在＝今日はいったん手を離れた（届けた数には入れない）／再配達＝もう一度回る／集荷＝荷物を受け取りに行く */
+  var ST_NAME = { absent: "不在", redeliv: "再配達", pickup: "集荷" };
+  function isDelivered(s) { return s.done && s.st !== "absent"; }
+  function stTag(s) { return s.st && ST_NAME[s.st] ? '<span class="st-tag st-' + s.st + '">' + ST_NAME[s.st] + "</span>" : ""; }
+  function absentCount() { return state.stops.filter(function (s) { return s.done && s.st === "absent"; }).length; }
   function stopById(id) { for (var i = 0; i < state.stops.length; i++) if (state.stops[i].id === id) return state.stops[i]; return null; }
   function lastDoneStop() {
     var ld = state.lastDone || [];
@@ -2225,7 +2322,7 @@ body {
   var undoTimer = null;
   function showUndo(st) {
     $("#undo button").setAttribute("data-action", "undo-done");
-    $("#undo-text").textContent = "「" + st.addr + "」を完了にしました";
+    $("#undo-text").textContent = "「" + st.addr + "」を" + (st.st === "absent" ? "不在" : "完了") + "にしました";
     $("#undo").hidden = false;
     clearTimeout(undoTimer);
     undoTimer = setTimeout(function () { $("#undo").hidden = true; }, 8000);
@@ -2289,7 +2386,7 @@ body {
       state.stops.filter(function (s) { return !stopArea(s); }).length;
     $("#st-count").textContent = total;
     if (state.stops.length) {
-      $("#st-done").textContent = state.stops.filter(function (s) { return s.done; }).length + "/" + state.stops.length;
+      $("#st-done").textContent = state.stops.filter(isDelivered).length + "/" + state.stops.length;
       $("#st-done-label").textContent = "配達済み（件）";
     } else {
       $("#st-done").textContent = state.areas.filter(function (a) { return state.done[a.id]; }).length + "/" + state.areas.length;
@@ -2299,6 +2396,7 @@ body {
     var old = !state.sample && state.day && state.day !== today() && hasRecord();
     $("#old-banner").hidden = !old;
     if (old) $("#old-day").textContent = fmtDay(state.day);
+    bkRender();
 
     ["load", "find", "route", "map", "cal"].forEach(function (m) { $("#mode-" + m).setAttribute("aria-selected", mode === m); });
     $("#pick-area").hidden = mode === "route" || mode === "map" || mode === "cal";
@@ -2341,7 +2439,7 @@ body {
     $("#photo-dlg").hidden = true;
     var n = scan.queue.length + withPhoto.length;
     var m = state.stops.length;
-    var workAt = state.startAt, endAt = Date.now(), doneN = state.stops.filter(function (s) { return s.done; }).length;
+    var workAt = state.startAt, endAt = Date.now(), doneN = state.stops.filter(isDelivered).length;
     /* リザルト用：これまでの最高件数と、今月の合計（今日の分を足す前） */
     var todayKey = workAt ? dayOf(workAt) : today(), H0 = state.history || {}, prevBest = 0, monthN = 0, monthDays = 0, monthEarn = 0, mk = todayKey.slice(0, 7);
     Object.keys(H0).forEach(function (k) {
@@ -2488,11 +2586,13 @@ body {
     var multi = rest.slice(0, 4);
     box.innerHTML = cheerHtml() + startHtml() + '<div class="next"><span class="eyebrow">次の配達先 · ' + no + " / " + state.stops.length + "件目</span>" +
       '<span class="next-addr">' + esc(s.addr) + "</span>" +
-      (s.time ? '<span class="next-meta"><span class="time am">' + timeLabel(s.time) + "</span></span>" : "") +
+      (s.time || s.st ? '<span class="next-meta">' + stTag(s) + (s.time ? '<span class="time am">' + timeLabel(s.time) + "</span>" : "") + "</span>" : "") +
       memoHtml(s.addr, true) +
       (zids.length ? seat : "") +
       '<div class="next-actions"><a class="btn go" href="' + esc(navUrl([s])) + '" target="_blank" rel="noopener">ナビ開始</a>' +
-      '<button class="btn fin" data-action="stop-done" data-id="' + s.id + '">配達完了</button></div>' +
+      '<button class="btn fin" data-action="stop-done" data-id="' + s.id + '">' + (s.st === "pickup" ? "集荷完了" : "配達完了") + "</button></div>" +
+      '<div class="next-status"><button class="btn small st-btn" data-action="stop-absent" data-id="' + s.id + '">不在</button>' +
+      '<button class="btn small st-btn" data-action="stop-pickup" data-id="' + s.id + '" aria-pressed="' + (s.st === "pickup") + '">' + (s.st === "pickup" ? "集荷をやめる" : "集荷にする") + "</button></div>" +
       '<div class="next-links"><button class="linkbtn" data-action="map-show" data-id="' + s.id + '">地図</button>' +
       '<button class="linkbtn" data-action="memo-edit" data-id="' + s.id + '">メモ</button>' +
       (s.photo ? '<button class="linkbtn" data-action="photo-open" data-id="' + s.id + '">伝票の写真</button>' : "") +
@@ -2575,8 +2675,9 @@ body {
   function renderStops() {
     if (mode !== "route") return;
     var ul = $("#stops");
-    var doneN = state.stops.filter(function (s) { return s.done; }).length;
-    $("#route-count").textContent = state.stops.length ? "（" + doneN + "/" + state.stops.length + "件 完了）" : "";
+    var doneN = state.stops.filter(isDelivered).length;
+    var absN = absentCount();
+    $("#route-count").textContent = state.stops.length ? "（" + doneN + "/" + state.stops.length + "件 完了" + (absN ? "・不在" + absN + "件" : "") + "）" : "";
     $("#move-btn").textContent = moving ? "入れ替えを終える" : "順番を手で入れ替える";
     $("#ord-near").setAttribute("aria-pressed", state.order === "near");
     $("#ord-addr").setAttribute("aria-pressed", state.order === "addr");
@@ -2587,7 +2688,8 @@ body {
       : '<button class="btn small danger" data-action="clear-stops-ask">配達先を全部消す</button>';
     var first = nextStops()[0];
     var hereRef = currentRef(); if (hereRef && !hereRef.here) hereRef = null;
-    var rows = state.stops.map(function (s, i) { return { s: s, i: i }; }).filter(function (r) { return showDone || !r.s.done; });
+    /* 不在の荷物は、あとで再配達するので「終わったのも表示」を切っていても出しておく */
+    var rows = state.stops.map(function (s, i) { return { s: s, i: i }; }).filter(function (r) { return showDone || !r.s.done || r.s.st === "absent"; });
     if (!state.stops.length) { ul.innerHTML = ""; return; }
     if (!rows.length) { ul.innerHTML = '<li class="empty">残りの配達先はありません。</li>'; return; }
     ul.innerHTML = rows.map(function (r) {
@@ -2598,9 +2700,13 @@ body {
         ? '<div class="acts"><button class="btn small" data-action="stop-up" data-id="' + s.id + '" aria-label="1つ前へ">↑</button>' +
           '<button class="btn small" data-action="stop-down" data-id="' + s.id + '" aria-label="1つ後ろへ">↓</button>' +
           '<button class="btn small danger" data-action="stop-del" data-id="' + s.id + '" aria-label="この配達先を消す">×</button></div>'
+        : s.done && s.st === "absent"
+        ? '<div class="acts"><button class="btn small st-redeliv-btn" data-action="stop-redeliv" data-id="' + s.id + '">再配達</button>' +
+          '<button class="btn small ok" data-action="stop-done" data-id="' + s.id + '" aria-label="渡せたので配達完了にする">完了</button></div>'
         : '<div class="acts"><a class="btn small" href="' + esc(navUrl([s])) + '" target="_blank" rel="noopener">ナビ</a>' +
           '<button class="btn small ' + (s.done ? "back" : "ok") + '" data-action="stop-done" data-id="' + s.id + '" aria-pressed="' + s.done + '" aria-label="' + (s.done ? "未完了に戻す" : "配達完了にする") + '">' + (s.done ? "戻す" : "完了") + "</button></div>";
-      return '<li class="stop' + (s.done ? " done" : "") + (s === first ? " next-one" : "") + '"><span class="no">' + (r.i + 1) + "</span>" +
+      if (s.st) meta = stTag(s) + meta;
+      return '<li class="stop' + (s.done ? " done" : "") + (s.st === "absent" && s.done ? " absent" : "") + (s === first ? " next-one" : "") + '"><span class="no">' + (r.i + 1) + "</span>" +
         '<div style="min-width:0">' + (rowEdit === s.id && rowDraft
           ? '<div class="row-editor"><label class="fld-label" for="row-ed-' + s.id + '">住所</label><textarea class="qs-ed row-ed" id="row-ed-' + s.id + '" rows="2">' + esc(rowDraft.addr) + "</textarea>" +
             '<span class="fld-label">荷姿</span><div class="opts">' + KINDS.map(function (k) {
@@ -2615,6 +2721,8 @@ body {
         (memoFor(s.addr).text ? '<div class="memo-line"><b>メモ</b>' + esc(memoFor(s.addr).text) + "</div>" : "") +
         (openRow === s.id && !moving ? '<div class="row-acts">' +
           (!s.done ? '<button class="rbtn" data-action="here" data-id="' + s.id + '" aria-pressed="' + (!!hereRef && hereRef.stop === s) + '">今ここ</button>' : "") +
+          (!s.done ? '<button class="rbtn" data-action="stop-absent" data-id="' + s.id + '">不在</button>' : "") +
+          (!s.done ? '<button class="rbtn" data-action="stop-pickup" data-id="' + s.id + '" aria-pressed="' + (s.st === "pickup") + '">集荷</button>' : "") +
           '<button class="rbtn" data-action="memo-edit" data-id="' + s.id + '">メモ</button>' +
           (s.photo ? '<button class="rbtn" data-action="photo-open" data-id="' + s.id + '">伝票の写真</button>' : "") +
           '<button class="rbtn" data-action="row-edit" data-id="' + s.id + '">直す（住所・荷姿・場所）</button>' +
@@ -2769,13 +2877,52 @@ body {
       case "inc": state.counts[id] = (state.counts[id] || 0) + 1; touch(); break;
       case "dec": state.counts[id] = Math.max(0, (state.counts[id] || 0) - 1); touch(); break;
       case "toggle-done": if (state.done[id]) delete state.done[id]; else state.done[id] = true; touch(); break;
+      case "stop-absent":
+        var sa = stopById(id);
+        if (sa && !sa.done) {
+          sa.done = true; sa.st = "absent"; sa.doneAt = Date.now();
+          if (mapv.sel === sa.id) mapv.sel = null;
+          state.lastDone = (state.lastDone || []).filter(function (x) { return x !== sa.id; });
+          state.lastDone.push(sa.id);
+          if (state.lastDone.length > 30) state.lastDone.shift();
+          showUndo(sa);
+          syncAreaDone(stopArea(sa));
+          if (state.order === "near") sortStops();
+          touch();
+          toast("「" + sa.addr + "」を不在にしました。あとで「再配達」で戻せます");
+        }
+        break;
+      case "stop-redeliv":
+        var sr = stopById(id);
+        if (sr) {
+          sr.done = false; sr.st = "redeliv"; delete sr.doneAt;
+          state.lastDone = (state.lastDone || []).filter(function (x) { return x !== sr.id; });
+          $("#undo").hidden = true;
+          syncAreaDone(stopArea(sr));
+          if (state.order === "near") sortStops();
+          touch();
+          toast("「" + sr.addr + "」を再配達にして、ルートに戻しました");
+        }
+        break;
+      case "stop-pickup":
+        var sp = stopById(id);
+        if (sp) { if (sp.st === "pickup") delete sp.st; else sp.st = "pickup"; touch(); toast(sp.st === "pickup" ? "集荷にしました" : "集荷をやめました"); }
+        break;
       case "stop-done":
         var st = stopById(id);
+        if (st && st.done && st.st === "absent") {
+          /* 不在だった荷物を、その場で渡せた */
+          delete st.st; st.doneAt = Date.now();
+          hakoJump = true;
+          stampDone(!state.stops.some(function (x) { return !x.done; }));
+          touch();
+          break;
+        }
         if (st) {
           st.done = !st.done;
           if (st.done && mapv.sel === st.id) mapv.sel = null;
           state.lastDone = (state.lastDone || []).filter(function (x) { return x !== st.id; });
-          if (st.done) st.doneAt = Date.now(); else delete st.doneAt;
+          if (st.done) st.doneAt = Date.now(); else { delete st.doneAt; if (st.st === "absent") delete st.st; }
           if (st.done) {
             state.lastDone.push(st.id);
             if (state.lastDone.length > 30) state.lastDone.shift();
@@ -2806,7 +2953,7 @@ body {
         var ls = lastDoneStop();
         $("#undo").hidden = true;
         if (ls) {
-          ls.done = false; delete ls.doneAt;
+          ls.done = false; delete ls.doneAt; if (ls.st === "absent") delete ls.st;
           state.lastDone = state.lastDone.filter(function (x) { return x !== ls.id; });
           syncAreaDone(stopArea(ls));
           if (state.order === "near") sortStops();
@@ -3300,7 +3447,8 @@ body {
       }).join("") + "</div></div>";
     }
     h += '<div class="fld"><label class="fld-label" for="rec-addr">お届け先の住所</label>' +
-      '<input id="rec-addr" value="' + esc(rec.addr) + '" placeholder="' + (rec.reading ? "読み取り中…" : "例：庄内東町2丁目3-4") + '" autocomplete="off">' +
+      '<div class="voice-row"><input id="rec-addr" value="' + esc(rec.addr) + '" placeholder="' + (rec.reading ? "読み取り中…" : "例：庄内東町2丁目3-4") + '" autocomplete="off">' +
+      '<button type="button" class="btn voice-btn" data-voice="rec-addr" aria-label="声で住所を入れる"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>声</span></button></div>' +
       '<span class="area-line" id="rec-area">' + esc(areaLine()) + "</span></div>";
     if (!rec.memoTouched) rec.memo = rec.addr.trim() ? memoFor(splitTime(rec.addr).addr).text : "";
     h += '<div class="fld"><label class="fld-label" for="rec-memo">配達メモ（この住所が次に来たときも表示）</label>' +
@@ -4391,7 +4539,10 @@ body {
     mapv.raf = requestAnimationFrame(function () { mapv.raf = 0; drawMap(); });
   }
   function pinStyle(s) {
+    if (s.done && s.st === "absent") return { bg: "#C23C2A", fg: "#FFFFFF" };
     if (s.done) return { bg: cssv("--line"), fg: cssv("--muted") };
+    if (s.st === "redeliv") return { bg: "#D9822B", fg: "#FFFFFF" };
+    if (s.st === "pickup") return { bg: "#2F6FDE", fg: "#FFFFFF" };
     if (s.time === "am") return { bg: cssv("--accent"), fg: "#13203B" };
     if (s.time) return { bg: cssv("--a3"), fg: "#FFFFFF" };
     return { bg: cssv("--ink"), fg: cssv("--bg") };
@@ -4513,14 +4664,17 @@ body {
     var place = ps.length ? ps.map(function (p) { return placeText(p); }).join("、") : (s.kind ? kindName(s.kind) + "・" : "") + "積んだ場所 未記録";
     var hereRef = currentRef(), isHere = hereRef && hereRef.here && hereRef.stop === s;
     box.innerHTML = '<div class="pcard">' +
-      '<div class="pc-head"><span class="pc-no">' + no + '</span><span class="pc-eyebrow">' + (s.done ? "配達済み" : isNext ? "次の配達先" : "選んだ配達先") + "</span>" +
-      (s.time ? '<span class="time' + (s.time === "am" ? " am" : "") + '">' + timeLabel(s.time) + "</span>" : "") + "</div>" +
+      '<div class="pc-head"><span class="pc-no">' + no + '</span><span class="pc-eyebrow">' + (s.done && s.st === "absent" ? "不在" : s.done ? "配達済み" : isNext ? "次の配達先" : "選んだ配達先") + "</span>" +
+      stTag(s) + (s.time ? '<span class="time' + (s.time === "am" ? " am" : "") + '">' + timeLabel(s.time) + "</span>" : "") + "</div>" +
       '<div class="pc-addr">' + esc(s.addr) + "</div>" +
       '<div class="pc-meta"><span>荷物：' + esc(place) + "</span><span>" + placeLevelText(g) + "</span></div>" +
       photoHtml(s) +
       memoHtml(s.addr, false) +
       '<div class="pc-acts"><a class="btn small" href="' + esc(navUrl([s])) + '" target="_blank" rel="noopener">ナビ</a>' +
-      '<button class="btn small ' + (s.done ? "back" : "ok") + '" data-action="stop-done" data-id="' + s.id + '">' + (s.done ? "戻す" : "配達完了") + "</button>" +
+      (s.done && s.st === "absent"
+        ? '<button class="btn small st-redeliv-btn" data-action="stop-redeliv" data-id="' + s.id + '">再配達</button><button class="btn small ok" data-action="stop-done" data-id="' + s.id + '">配達完了</button>'
+        : '<button class="btn small ' + (s.done ? "back" : "ok") + '" data-action="stop-done" data-id="' + s.id + '">' + (s.done ? "戻す" : s.st === "pickup" ? "集荷完了" : "配達完了") + "</button>") +
+      (!s.done ? '<button class="btn small" data-action="stop-absent" data-id="' + s.id + '">不在</button>' : "") +
       (!s.done ? '<button class="btn small" data-action="here" data-id="' + s.id + '" aria-pressed="' + !!isHere + '">' + (isHere ? "今ここ（基準）" : "今ここ") + "</button>" : "") +
       '<button class="btn small" data-action="memo-edit" data-id="' + s.id + '">メモ</button>' +
       (!s.done ? '<button class="btn small' + (!g ? " ok" : "") + '" data-action="pin-set" data-id="' + s.id + '">' + (!g ? "📍 地図にピンを置く" : g.level === "manual" || g.level === "town" ? "📍 ピンを置き直す" : "📍 ピンを動かす") + "</button>" : "") +
@@ -5191,6 +5345,160 @@ body {
   });
   window.addEventListener("resize", function () { if (guide.el) guideShow(); });
 
+  /* ---------- 声で住所を入れる ----------
+     話した言葉を住所の形に直す（「3の4」「3番4号」→「3-4」、漢数字→数字） */
+  function voiceAddr(t) {
+    var K = { "〇": 0, "零": 0, "一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9 };
+    var kan = function (s) {
+      var n = 0, cur = 0;
+      for (var i = 0; i < s.length; i++) {
+        var c = s[i];
+        if (c === "千") { n += (cur || 1) * 1000; cur = 0; }
+        else if (c === "百") { n += (cur || 1) * 100; cur = 0; }
+        else if (c === "十") { n += (cur || 1) * 10; cur = 0; }
+        else cur = cur * 10 + K[c];
+      }
+      return String(n + cur);
+    };
+    t = String(t || "").replace(/[０-９]/g, function (d) { return String.fromCharCode(d.charCodeAt(0) - 0xFEE0); }).replace(/\s+/g, "");
+    /* 「丁目」「番」「号」「の」の前の漢数字だけを数字にする（地名の「一」「三」などは残す） */
+    t = t.replace(/[〇零一二三四五六七八九十百千]+(?=丁目|番地|番|号|の|-|ー|$)/g, kan);
+    t = t.replace(/(\d)番地?の?(\d)/g, "$1-$2").replace(/(\d)号/g, "$1").replace(/(\d)の(\d)/g, "$1-$2").replace(/(\d)[ーｰ−](\d)/g, "$1-$2");
+    t = t.replace(/(\d)番地?$/, "$1").replace(/[。、．,.]$/, "");
+    return t;
+  }
+  var voiceRec = null;
+  function voiceStart(btn) {
+    var target = btn.getAttribute("data-voice");
+    var input = document.getElementById(target);
+    if (!input) return;
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    var fallback = function (msg) { input.focus(); toast(msg || "キーボードのマイク（🎤）を押して、住所を話してください"); };
+    if (!SR) { fallback(); return; }
+    if (voiceRec) { try { voiceRec.stop(); } catch (e) {} return; }
+    var r = new SR(), got = "";
+    r.lang = "ja-JP"; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+    var setBtn = function (on) {
+      var b = document.querySelector('[data-voice="' + target + '"]');
+      if (b) { b.classList.toggle("on", on); b.querySelector("span").textContent = on ? "聞いてる" : "声"; }
+    };
+    r.onresult = function (e) {
+      got = "";
+      for (var i = 0; i < e.results.length; i++) got += e.results[i][0].transcript;
+      var el = document.getElementById(target);
+      if (el) { el.value = voiceAddr(got); el.dispatchEvent(new Event("input", { bubbles: true })); }
+    };
+    r.onerror = function (e) {
+      if (e.error === "not-allowed" || e.error === "service-not-allowed") fallback("マイクが使えませんでした。キーボードのマイク（🎤）で話してください");
+      else if (e.error === "no-speech") toast("声が聞き取れませんでした。もう一度押して話してください");
+    };
+    r.onend = function () { voiceRec = null; setBtn(false); if (got) toast("「" + voiceAddr(got) + "」と入れました。違っていたら直してください"); };
+    try { r.start(); voiceRec = r; setBtn(true); toast("住所を話してください（例：しょうないひがしまち 2丁目 3の4）"); }
+    catch (e) { voiceRec = null; fallback(); }
+  }
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest && ev.target.closest("[data-voice]");
+    if (b) voiceStart(b);
+  });
+
+  /* ---------- 記録のバックアップ（ファイルに書き出す／ファイルから戻す） ----------
+     iPhoneはホーム画面のアイコンを消すと中の記録も消えるので、ファイルにして外へ逃がしておけるようにする */
+  var BK_KEY = "tsumikomi-backup-at";
+  function bkLastAt() { try { return Number(localStorage.getItem(BK_KEY)) || 0; } catch (e) { return 0; } }
+  function bkHasData() { return !state.sample && (Object.keys(state.history || {}).length > 0 || state.areas.length > 0 || state.stops.length > 0); }
+  function bkRender() {
+    var last = bkLastAt(), days = last ? Math.floor((Date.now() - last) / 86400000) : -1;
+    var el = $("#bk-last");
+    if (el) el.textContent = last ? "前回のバックアップ：" + fmtDay(dayOf(last)) + (days > 0 ? "（" + days + "日前）" : "（今日）") : "まだバックアップを取っていません。";
+    /* ホーム画面のアプリとして開いていれば記録は自動で残るので、何も言わない。
+       ブラウザのまま使っているスマホにだけ「ホーム画面に追加して」と出す（iPhoneのSafariは、しばらく開かないと記録を消すことがあるため） */
+    var standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+    var phone = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+    var hint = phone && !standalone && !bkHintClosed;
+    $("#bk-banner").hidden = !hint;
+    if (hint) $("#bk-banner-t").textContent = "ホーム画面に追加したアイコンから開くと、記録がずっと残ります";
+  }
+  var bkHintClosed = false;
+  function installHelp() {
+    var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    toast(ios ? "Safariの共有ボタン（□に↑）→「ホーム画面に追加」。そのあとは、ホーム画面のアイコンから開いてください"
+      : "Chromeの右上「︙」→「アプリをインストール」か「ホーム画面に追加」。そのあとは、ホーム画面のアイコンから開いてください");
+  }
+  function bkStamp() { var d = new Date(); return d.getFullYear() + ("0" + (d.getMonth() + 1)).slice(-2) + ("0" + d.getDate()).slice(-2); }
+  function bkSave() {
+    if (!bkHasData()) { toast("まだ保存する記録がありません"); return; }
+    var data = { app: "tsukuyomi-map", v: 1, at: Date.now(), state: state, prefs: {} };
+    ["tsumikomi-skin", "tsumikomi-base"].forEach(function (k) { try { var v = localStorage.getItem(k); if (v) data.prefs[k] = v; } catch (e) {} });
+    var name = "月詠map-バックアップ-" + bkStamp() + ".json";
+    var text = JSON.stringify(data);
+    var done = function () { try { localStorage.setItem(BK_KEY, String(Date.now())); } catch (e) {} bkRender(); toast("バックアップを保存しました"); };
+    var file = null;
+    try { file = new File([text], name, { type: "application/json" }); } catch (e) {}
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: name }).then(done, function (e) {
+        if (e && e.name === "AbortError") return; /* 自分でやめた */
+        bkDownload(text, name); done();
+      });
+    } else { bkDownload(text, name); done(); }
+  }
+  function bkDownload(text, name) {
+    var url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+    var a = document.createElement("a"); a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }
+  function bkLoad(file) {
+    var r = new FileReader();
+    r.onload = function () {
+      var data = null, o = null;
+      try { data = JSON.parse(String(r.result)); o = normalizeState(data && data.state); } catch (e) { o = null; }
+      if (!o || !data || data.app !== "tsukuyomi-map") { toast("月詠mapのバックアップではないようです"); return; }
+      var days = Object.keys(o.history || {}).length;
+      if (!window.confirm(fmtDay(dayOf(data.at || Date.now())) + "のバックアップ（記録 " + days + "日分・エリア " + o.areas.length + "件）に戻します。\nいまこのスマホにある記録は、バックアップの内容に置き換わります。よろしいですか？")) return;
+      o.sample = false;
+      state = o;
+      Object.keys(data.prefs || {}).forEach(function (k) { try { localStorage.setItem(k, data.prefs[k]); } catch (e) {} });
+      try { localStorage.setItem(BK_KEY, String(data.at || Date.now())); } catch (e) {}
+      save();
+      selected = null; zoneInfo = null;
+      render();
+      toast("バックアップから戻しました");
+      if (data.prefs && data.prefs["tsumikomi-skin"] !== undefined) setTimeout(function () { location.reload(); }, 900);
+    };
+    r.readAsText(file);
+  }
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest && ev.target.closest("[data-bk]");
+    if (!b) return;
+    var k = b.getAttribute("data-bk");
+    if (k === "save") bkSave();
+    else if (k === "install") installHelp();
+    else { var f = $("#bk-file"); f.value = ""; f.click(); }
+  });
+  $("#bk-file").addEventListener("change", function () { if (this.files && this.files[0]) bkLoad(this.files[0]); });
+  /* アプリを閉じる・切り替えるときは、予備の保存先へもすぐ書く */
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState !== "hidden" || mirrorJson === null) return;
+    clearTimeout(mirrorTimer);
+    var j = mirrorJson;
+    mirrorOpen().then(function (db) { db.transaction("kv", "readwrite").objectStore("kv").put(j, KEY); }).catch(function () {});
+  });
+  /* 開いたとき：予備の保存先の方が新しければ（ふだんの保存先が消えていたら）自動で戻す */
+  mirrorGet().then(function (json) {
+    if (!json) { if (!state.sample && state.savedAt) mirrorPut(JSON.stringify(state)); return; }
+    var o = null;
+    try { o = normalizeState(JSON.parse(json)); } catch (e) { o = null; }
+    if (!o || o.sample) return;
+    if ((o.savedAt || 0) > (state.savedAt || 0) || (state.sample && (o.savedAt || 0) > 0)) {
+      state = o;
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+      selected = null; zoneInfo = null;
+      render();
+      restoreDraft();
+      toast("保存していた記録を読み込みました");
+    }
+  });
+
   if (state.sample) sortStops();
   render();
   renderSaveBar();
@@ -5205,7 +5513,7 @@ body {
   var root = document.documentElement, meta = document.querySelector('meta[name="theme-color"]');
   function apply(skin) {
     if (skin) root.setAttribute("data-skin", skin); else root.removeAttribute("data-skin");
-    if (meta) meta.setAttribute("content", skin === "tsukuyomi" ? "#070D1A" : "#C9A06B");
+    if (meta) meta.setAttribute("content", skin === "tsukuyomi" ? "#070D1A" : skin === "panda" ? "#EEF3E4" : "#C9A06B");
     document.querySelectorAll("[data-skin-pick]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-skin-pick") === skin)); });
   }
   apply(root.getAttribute("data-skin") || "");
