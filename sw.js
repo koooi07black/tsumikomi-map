@@ -3,7 +3,7 @@
    読み取りの部品   … 一度使ったら保存分を使う
    ※ ocr/ paddle/ の辞書（.txt）は index.html 側で保存しているので、ここでは扱わない
    ocr/ paddle/ の .js などを差し替えたときは、下の番号を上げる */
-var CACHE = "tsumikomi-app-v6";
+var CACHE = "tsumikomi-app-v7";
 var SHELL = ["./", "geo.json", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "tsukuyomi-mark.png"];
 
 self.addEventListener("install", function (e) {
