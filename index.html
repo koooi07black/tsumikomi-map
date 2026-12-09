@@ -347,8 +347,8 @@ button { cursor: pointer; }
 .map-load { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; color: var(--muted); padding: 16px; text-align: center; }
 .map-legend { position: absolute; left: 8px; bottom: 8px; display: flex; flex-wrap: wrap; gap: 4px 10px; background: color-mix(in srgb, var(--surface) 88%, transparent);
   border-radius: 8px; padding: 4px 8px; font-size: 0.7rem; font-weight: 700; color: var(--muted); pointer-events: none; }
-.map-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
-.map-legend i.sq { border-radius: 2px; }
+.map-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); margin-right: 5px; vertical-align: 0; }
+.map-legend i.sq { border-radius: 2px; transform: none; }
 .map-attr { font-size: 0.72rem; color: var(--muted); margin: 0; line-height: 1.5; }
 .rstats { display: flex; gap: 8px; flex-wrap: wrap; }
 .rstats span { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 4px 10px; font-weight: 700; font-size: 0.85rem; }
@@ -4686,20 +4686,35 @@ body {
     /* ピン：終わった所 → 残り（後ろの番号から） → 次の1件 */
     var order = state.stops.map(function (s, i) { return { s: s, no: i + 1, g: geocode(s.addr) }; }).filter(function (o) { return o.g; });
     var nxt = rest[0];
+    /* 立ったピン（しずく形）：先が住所の場所、丸い頭に番号 */
     var draw = function (o, big) {
-      var p = toScr(o.g.lat, o.g.lon);
-      if (p[0] < -30 || p[1] < -30 || p[0] > w + 30 || p[1] > h + 30) return;
-      var st = pinStyle(o.s), rad = o.s.done ? 7 : big ? 16 : 12;
-      if (big) { c.beginPath(); c.arc(p[0], p[1], rad + 5, 0, Math.PI * 2); c.fillStyle = cssv("--route"); c.globalAlpha = 0.35; c.fill(); c.globalAlpha = 1; }
-      c.beginPath(); c.arc(p[0], p[1], rad, 0, Math.PI * 2);
+      var p = toScr(o.g.lat, o.g.lon), x = p[0], y = p[1];
+      if (x < -40 || y < -10 || x > w + 40 || y > h + 60) return;
+      var st = pinStyle(o.s), absent = o.s.done && o.s.st === "absent";
+      var r = o.s.done && !absent ? 7 : absent ? 9 : big ? 15 : 11;
+      var dist = r * 2.3, cy = y - dist, phi = Math.acos(r / dist), sel = mapv.sel === o.s.id;
+      /* 地面の影と、次の1件は足元に輪 */
+      c.beginPath(); c.ellipse(x, y, r * 0.75, r * 0.28, 0, 0, Math.PI * 2); c.fillStyle = "rgba(0,0,0,.28)"; c.fill();
+      if (big) { c.beginPath(); c.ellipse(x, y, r * 1.6, r * 0.6, 0, 0, Math.PI * 2); c.strokeStyle = cssv("--route"); c.lineWidth = 2.5; c.globalAlpha = 0.6; c.stroke(); c.globalAlpha = 1; }
+      c.beginPath();
+      c.moveTo(x, y);
+      c.lineTo(x + r * Math.cos(Math.PI / 2 - phi), cy + r * Math.sin(Math.PI / 2 - phi));
+      c.arc(x, cy, r, Math.PI / 2 - phi, Math.PI / 2 + phi, true);
+      c.closePath();
       c.fillStyle = st.bg; c.fill();
-      c.lineWidth = mapv.sel === o.s.id ? 3.5 : 2;
-      c.strokeStyle = mapv.sel === o.s.id ? cssv("--route") : cssv("--surface"); c.stroke();
+      c.lineJoin = "round";
+      c.lineWidth = sel ? 3.5 : 2;
+      var hx = /^#([0-9a-f]{6})$/i.exec(st.bg), lum = hx ? (function (n) { return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000; })(parseInt(hx[1], 16)) : 0;
+      c.strokeStyle = sel ? cssv("--route") : lum > 190 ? "#1F1A15" : "#FFFFFF"; c.stroke();
+      c.fillStyle = st.fg;
       if (!o.s.done) {
-        c.fillStyle = st.fg; c.font = "700 " + (big ? 14 : o.no > 99 ? 10 : 12) + "px " + cssv("--font-body");
-        c.fillText(String(o.no), p[0], p[1] + 0.5);
+        c.font = "700 " + (big ? 15 : o.no > 99 ? 10 : 12) + "px " + cssv("--font-body");
+        c.fillText(String(o.no), x, cy + 0.5);
+      } else {
+        c.font = "700 " + (absent ? 10 : 8) + "px " + cssv("--font-body");
+        c.fillText(absent ? "不" : "✓", x, cy + 0.5);
       }
-      mapv.hits.push({ x: p[0], y: p[1], r: rad + 8, id: o.s.id });
+      mapv.hits.push({ x: x, y: cy, r: r + 10, id: o.s.id });
     };
     order.filter(function (o) { return o.s.done; }).forEach(function (o) { draw(o, false); });
     order.filter(function (o) { return !o.s.done && o.s !== nxt; }).reverse().forEach(function (o) { draw(o, false); });
