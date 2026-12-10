@@ -1074,6 +1074,32 @@ body {
 
 :root[data-skin="tsukuyomi"] .btn.work-start, :root[data-skin="tsukuyomi"] .qs-foot .btn[data-action="work-start"] { background: #1D7A4C; color: #FFFFFF; border-color: #B08A2E; }
 :root[data-skin="tsukuyomi"] :focus-visible { outline-color: #F7DE7A; }
+
+/* ===== 見やすさの見直し ===== */
+/* 上の切り替え（配達順・地図…）はスクロールしても常に見える */
+.modes { position: sticky; top: 0; z-index: 25; padding-top: calc(6px + env(safe-area-inset-top, 0px)); padding-bottom: 8px; margin-top: -6px;
+  background: linear-gradient(var(--bg) 82%, transparent); }
+.endday { margin-top: 28vh; }
+/* 時間帯ごとの色（一覧・ピン・次の配達先で同じ色） */
+.t-am { --tc: #F2C230; --tf: #1F1A15; } .t-h8, .t-h9, .t-h10, .t-h11 { --tc: #F2C230; --tf: #1F1A15; }
+.t-h12, .t-h13 { --tc: #2E9E6A; --tf: #fff; } .t-h14, .t-h15 { --tc: #2F6FDE; --tf: #fff; } .t-h16, .t-h17 { --tc: #8A55D0; --tf: #fff; }
+.t-h18 { --tc: #E06A2B; --tf: #fff; } .t-h19, .t-h20, .t-h21 { --tc: #C8325E; --tf: #fff; } .t-none { --tc: #8A8378; --tf: #fff; } .t-ask { --tc: #C23C2A; --tf: #fff; }
+.time[class*=" t-"] { background: var(--tc); border-color: var(--tc); color: var(--tf); font-size: 0.82rem; padding: 2px 9px; }
+.stops .band { list-style: none; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 10px 0 -2px; padding: 7px 12px; border-radius: 10px;
+  background: var(--tc); color: var(--tf); font-weight: 700; }
+.stops .band b { font-size: 1.05rem; } .stops .band span { font-size: 0.85rem; opacity: .9; }
+.ts { font-style: normal; font-size: 0.78rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.92); color: #1F1A15; margin-left: auto; }
+.ts.hurry { background: #FFE14D; } .ts.late { background: #fff; color: #C23C2A; }
+.next-time { display: flex; align-items: center; gap: 8px; margin: 8px 0 2px; padding: 8px 12px; border-radius: 10px; background: var(--tc); color: var(--tf); }
+.next-time b { font-size: 1.2rem; }
+.time-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
+.time-chips-l { font-size: 0.78rem; font-weight: 700; color: var(--muted); width: 100%; }
+.tchip { min-height: 38px; padding: 0 11px; border-radius: 999px; border: 2px solid var(--tc); background: transparent; color: var(--ink); font-weight: 700; font-size: 0.86rem; }
+.tchip[aria-pressed="true"] { background: var(--tc); color: var(--tf); }
+.time-ask { display: block; color: #C23C2A; font-weight: 700; font-size: 0.84rem; margin-left: 6px; }
+.time-fld.ask { outline: 3px solid #C23C2A; outline-offset: 4px; border-radius: 8px; }
+.qs-list .time-chips .tchip { min-height: 34px; }
+.qs-voice { margin-top: 6px; width: 100%; }
 </style>
 
 <div class="wrap">
@@ -1195,7 +1221,7 @@ body {
         <button class="lbl" data-action="map-me" aria-label="現在地を表示">📍</button>
       </div>
       <div class="map-tattr" id="map-tattr" hidden>出典：地理院タイル</div>
-      <div class="map-legend" aria-hidden="true"><span><i style="background:var(--accent)"></i>午前</span><span><i style="background:var(--a3)"></i>時間指定</span><span><i style="background:var(--ink)"></i>指定なし</span><span><i style="background:#D9822B"></i>再配達</span><span><i style="background:#2F6FDE"></i>集荷</span><span><i style="background:#C23C2A"></i>不在</span><span><i class="sq" style="background:var(--route)"></i>積地</span></div>
+      <div class="map-legend" aria-hidden="true"><span><i style="background:#F2C230"></i>午前</span><span><i style="background:#2E9E6A"></i>12-14</span><span><i style="background:#2F6FDE"></i>14-16</span><span><i style="background:#8A55D0"></i>16-18</span><span><i style="background:#E06A2B"></i>18-20</span><span><i style="background:#C8325E"></i>19-21</span><span><i style="background:var(--ink)"></i>指定なし</span><span><i style="background:#A0522D"></i>再配達</span><span><i style="background:#0FA3B1"></i>集荷</span><span><i style="background:#C23C2A"></i>不在</span><span><i class="sq" style="background:var(--route)"></i>積地</span></div>
     </div>
     <div id="map-sum"></div>
     <div id="map-card"></div>
@@ -1381,12 +1407,25 @@ body {
     s = s.replace(/(\d)\s*[－ー‐‑–—―−ｰ\-]+\s*(?=\d)/g, "$1-");
     return s.replace(/\s+/g, " ").trim();
   }
+  /* 時間指定の書き方を「am」「14-16」の形にそろえる（「14時〜16時」「14時から16時」「時間指定12-14」「午前中」「AM」「夜間」など） */
+  var TIME_KEY = "(?:時間帯|時間指定|指定時間|配達時間|お届け時間|(?:配達|お届け)?希望時間|指定)";
+  var TIME_TOK = "(午前中?|AM|am|夜間?|(\\d{1,2})\\s*時?\\s*(?:[-~〜～ー]|から)\\s*(\\d{1,2})\\s*時?(?:まで)?)";
+  function timeFromTok(m) {
+    if (/^(午前|AM|am)/.test(m[1])) return "am";
+    if (/^夜/.test(m[1])) return "19-21";
+    var a = Number(m[2]), b = Number(m[3]);
+    if (!(a >= 8 && a <= 21 && b > a && b <= 22)) return null;
+    return a + "-" + b;
+  }
   function splitTime(line) {
     var n = norm(line);
-    var m = n.match(/\s(午前中?|AM|am|(\d{1,2})時?\s*[-~〜～]\s*(\d{1,2})時?)$/);
-    if (!m) return { addr: n, time: null };
-    var t = /^(午前|AM|am)/.test(m[1]) ? "am" : (Number(m[2]) + "-" + Number(m[3]));
-    return { addr: n.slice(0, m.index).trim(), time: t };
+    var re = new RegExp("(?:\\s+|" + TIME_KEY + "\\s*[:：]?\\s*)" + TIME_TOK + "\\s*(?:指定)?$");
+    var m = n.match(re);
+    if (m) { var t = timeFromTok(m); if (t) return { addr: n.slice(0, m.index).replace(new RegExp("\\s*" + TIME_KEY + "\\s*[:：]?$"), "").trim(), time: t }; }
+    /* 「時間指定 14-16 吹田市…」のように前に書いた場合 */
+    var m2 = n.match(new RegExp("^\\s*(?:" + TIME_KEY + "\\s*[:：]?\\s*)?" + TIME_TOK + "\\s+(?=\\D)"));
+    if (m2 && (m2[0].indexOf("時") !== -1 || /午前|AM|am|夜/.test(m2[1]))) { var t2 = timeFromTok(m2); if (t2) return { addr: n.slice(m2[0].length).trim(), time: t2 }; }
+    return { addr: n, time: null };
   }
   function parseAddr(s) {
     var n = norm(s);
@@ -1646,21 +1685,36 @@ body {
     var seen = {};
     cands = cands.filter(function (c) { if (seen[c.addr]) return false; seen[c.addr] = 1; return true; });
     cands.sort(function (x, y) { return y.score - x.score || x.at - y.at; });
-    var time = null;
+    var time = null, timeUnsure = false;
+    /* 伝票に印刷された時間帯の選択肢（「午前中 14-16 16-18 18-20 19-21」）は、どれに○が付いているか写真では分からない。
+       写真の中に時間帯が2種類以上あれば決めずに「選んでください」にする（間違った時間で並ぶよりまし） */
+    var found = {};
     lines.forEach(function (l) {
-      if (time || /(受付|営業|窓口)/.test(l)) return;
-      var m = l.match(/(\d{1,2})\s*時?\s*[-~〜～から]\s*(\d{1,2})\s*時(?!間)/) || l.match(/(?:時間帯|時間指定|指定)[^\d]*(\d{1,2})\s*[-~〜～]\s*(\d{1,2})/) ||
-        l.match(/(?:^|\s)(12|14|16|18|19|20)\s*-\s*(14|16|18|20|21)(?:\s|$)/);
-      if (m) { time = Number(m[1]) + "-" + Number(m[2]); return; }
-      if (/午前中|AM指定|午前指定/.test(l) || /(時間帯|時間指定|指定)[^\d]*午前/.test(l)) time = "am";
+      if (/(受付|営業|窓口)/.test(l)) return;
+      var re = /(\d{1,2})\s*時?\s*(?:[-~〜～]|から)\s*(\d{1,2})\s*時?(?!間)/g, m;
+      while ((m = re.exec(l))) {
+        var a = Number(m[1]), b = Number(m[2]);
+        var before = l.slice(0, m.index), after = l.slice(m.index + m[0].length);
+        /* 番地（「1丁目12-14」）と間違えない：「時」が付くか、前後が区切り（空白・行の端・「指定」など）のときだけ時間とみなす */
+        var sep = m[0].indexOf("時") !== -1 || ((/(^|\s|指定|時間帯|[:：])$/.test(before)) && /^(\s|$|指定)/.test(after));
+        if (sep && a >= 8 && a <= 21 && b > a && b - a <= 4 && b <= 22) found[a + "-" + b] = 1;
+      }
+      if (/午前中|AM指定|午前指定|(時間帯|時間指定|指定)[^\d]*午前/.test(l)) found.am = 1;
     });
-    return { cands: cands.map(function (c) { return { addr: c.addr, time: time, unclear: false, score: c.score }; }), time: time };
+    var keys = Object.keys(found);
+    if (keys.length === 1) time = keys[0];
+    else if (keys.length > 1) timeUnsure = true;
+    return { cands: cands.map(function (c) { return { addr: c.addr, time: time, unclear: false, score: c.score }; }), time: time, timeUnsure: timeUnsure };
   }
   function timeLabel(t) { return t === "am" ? "午前中" : (t ? t + "時" : ""); }
+  /* 並べる順番：午前中 → もう始まっている時間帯（14時を過ぎたら14-16など） → 指定なし → まだ先の時間帯（早い順）。
+     時間帯が始まったのに指定なしの荷物を先に回して遅れる、ということがないようにする */
   function timeRank(t) {
     if (t === "am") return 0;
     if (!t) return 1;
-    return 2 + Number(t.split("-")[0]) / 100;
+    var a = Number(t.split("-")[0]), h = new Date().getHours();
+    if (a <= h) return 0.5 + a / 100;
+    return 2 + a / 100;
   }
 
   /* ===== GEO: 住所 → 位置（国土交通省 位置参照情報を加工）・ルート計算 ===== */
@@ -1842,8 +1896,15 @@ body {
       var placed = g.filter(function (x) { return x.pos; }), lost = g.filter(function (x) { return !x.pos; });
       if (tieCmp) { placed.sort(tieCmp); lost.sort(tieCmp); }
       var r = solvePath(cur, placed);
-      r.forEach(function (x) { if (cur) meters += distM(cur, x.pos); cur = x.pos; out.push(x); });
-      lost.forEach(function (x) { out.push(x); });
+      r.forEach(function (x) { if (cur) meters += distM(cur, x.pos); cur = x.pos; });
+      /* 地図に出せない住所は、最後にまとめず、同じ町・近い番地の荷物のすぐ後ろに入れる */
+      var seq = r.slice();
+      lost.forEach(function (x) {
+        var at = seq.length, best = 5000;
+        if (x.inf) seq.forEach(function (y, k) { if (!y.inf) return; var d = nearDist(y.inf, x.inf); if (d < best) { best = d; at = k + 1; } });
+        seq.splice(at, 0, x);
+      });
+      seq.forEach(function (x) { out.push(x); });
     });
     return { order: out, meters: meters * ROAD };
   }
@@ -2032,8 +2093,9 @@ body {
   }
   function cheerHtml() {
     var total = state.stops.length, done = total - nextStops().length;
-    var h = '<div class="hako-bar">' + hakoSvg(total && done === total ? "h" : "n").replace('class="hako"', 'class="hako' + (hakoJump ? " jump" : "") + '"') +
-      '<div class="bubble" role="status">' + esc(cheerText()) + "</div></div>";
+    /* 配達中はキャラの吹き出しを出さず、次の配達先をすぐ上に出す（はじめ・全部おわったときだけ出す） */
+    var h = !total || done === total ? '<div class="hako-bar">' + hakoSvg(total && done === total ? "h" : "n").replace('class="hako"', 'class="hako' + (hakoJump ? " jump" : "") + '"') +
+      '<div class="bubble" role="status">' + esc(cheerText()) + "</div></div>" : "";
     if (total) {
       var pct = Math.round(done / total * 100);
       h += '<div class="road" aria-hidden="true"><div class="road-line"><div class="road-fill" style="width:' + pct + '%"></div></div>' +
@@ -2627,7 +2689,8 @@ body {
     var multi = rest.slice(0, 4);
     box.innerHTML = cheerHtml() + startHtml() + '<div class="next"><span class="eyebrow">次の配達先 · ' + no + " / " + state.stops.length + "件目</span>" +
       '<span class="next-addr">' + esc(s.addr) + "</span>" +
-      (s.time || s.st ? '<span class="next-meta">' + stTag(s) + (s.time ? '<span class="time am">' + timeLabel(s.time) + "</span>" : "") + "</span>" : "") +
+      (s.time ? (function () { var ts = timeState(s.time); return '<div class="next-time t-' + tClass(s.time) + '"><b>' + timeLabel(s.time) + "指定</b>" + (ts ? '<span class="ts ' + ts.cls + '">' + ts.text + "</span>" : "") + "</div>"; })() : "") +
+      (s.st ? '<span class="next-meta">' + stTag(s) + "</span>" : "") +
       memoHtml(s.addr, true) +
       (zids.length ? seat : "") +
       '<div class="next-actions"><a class="btn go" href="' + esc(navUrl([s])) + '" target="_blank" rel="noopener">ナビ開始</a>' +
@@ -2713,6 +2776,23 @@ body {
     }).join("");
   }
 
+  /* 時間指定をワンタップで変える（伝票の○を見て選ぶ） */
+  function timeChips(s) {
+    return '<div class="time-chips"><span class="time-chips-l">時間指定</span>' + REC_TIMES.map(function (t) {
+      return '<button class="tchip t-' + tClass(t[0]) + '" data-action="stop-time" data-id="' + s.id + '" data-time="' + (t[0] || "") + '" aria-pressed="' + ((s.time || null) === t[0]) + '">' + t[1].replace("時", "") + "</button>";
+    }).join("") + "</div>";
+  }
+  function tClass(t) { return !t ? "none" : t === "am" ? "am" : "h" + t.split("-")[0]; }
+  /* 時間指定の残り時間：「あと40分で終わり」「過ぎています」など */
+  function timeState(t) {
+    if (!t) return null;
+    var now = new Date(), h = now.getHours() + now.getMinutes() / 60;
+    var a = t === "am" ? 8 : Number(t.split("-")[0]), b = t === "am" ? 12 : Number(t.split("-")[1]);
+    if (h >= b) return { cls: "late", text: "時間を過ぎています" };
+    if (h >= a) { var m = Math.round((b - h) * 60); return { cls: m <= 30 ? "hurry" : "now", text: "いま配達時間・あと" + (m >= 60 ? Math.floor(m / 60) + "時間" + (m % 60 ? (m % 60) + "分" : "") : m + "分") }; }
+    var w = Math.round((a - h) * 60);
+    return { cls: "wait", text: (w >= 60 ? Math.floor(w / 60) + "時間" + (w % 60 ? (w % 60) + "分" : "") : w + "分") + "後から" };
+  }
   function statsShort(st) { return st ? "残り" + st.n + "件・約" + st.km.toFixed(1) + "km・" + fmtMin(st.min) : ""; }
   function renderStops() {
     if (mode !== "route") return;
@@ -2734,9 +2814,26 @@ body {
     var rows = state.stops.map(function (s, i) { return { s: s, i: i }; }).filter(function (r) { return showDone || !r.s.done || r.s.st === "absent"; });
     if (!state.stops.length) { ul.innerHTML = ""; return; }
     if (!rows.length) { ul.innerHTML = '<li class="empty">残りの配達先はありません。</li>'; return; }
+    /* 時間指定のある荷物があれば、時間帯ごとに見出しを入れる（どこからどこまでが何時の荷物か一目で分かるように） */
+    var banded = !moving && state.order !== "manual" && nextStops().some(function (s) { return s.time; });
+    var lastBand = null, bandCount = {};
+    if (banded) nextStops().forEach(function (s) { var k = s.time || ""; bandCount[k] = (bandCount[k] || 0) + 1; });
     ul.innerHTML = rows.map(function (r) {
+      var head = "";
+      if (banded && !r.s.done) {
+        var bk = r.s.time || "";
+        if (bk !== lastBand) {
+          lastBand = bk;
+          var ts = timeState(r.s.time);
+          head = '<li class="band t-' + tClass(r.s.time) + '"><b>' + (r.s.time ? timeLabel(r.s.time) : "時間指定なし") + "</b><span>" + bandCount[bk] + "件</span>" +
+            (ts ? '<em class="ts ' + ts.cls + '">' + ts.text + "</em>" : "") + "</li>";
+        }
+      }
+      return head + stopRow(r);
+    }).join("");
+    function stopRow(r) {
       var s = r.s, a = stopArea(s), ps = placesForStop(s);
-      var meta = (s.time ? '<span class="time' + (s.time === "am" ? " am" : "") + '">' + timeLabel(s.time) + "</span>" : "") +
+      var meta = (s.time ? '<span class="time t-' + tClass(s.time) + '">' + timeLabel(s.time) + "</span>" : s.timeAsk && !s.done ? '<span class="time t-ask">時間指定を確認</span>' : "") +
         (ps.length ? "<span>" + esc(ps.map(function (p) { return placeText(p, true); }).join(" ")) + "</span>" : "");
       var acts = moving
         ? '<div class="acts"><button class="btn small" data-action="stop-up" data-id="' + s.id + '" aria-label="1つ前へ">↑</button>' +
@@ -2769,9 +2866,9 @@ body {
           '<button class="rbtn" data-action="memo-edit" data-id="' + s.id + '">メモ</button>' +
           (s.photo ? '<button class="rbtn" data-action="photo-open" data-id="' + s.id + '">伝票の写真</button>' : "") +
           '<button class="rbtn" data-action="row-edit" data-id="' + s.id + '">直す（住所・荷姿・場所）</button>' +
-          '<button class="rbtn del" data-action="row-del" data-id="' + s.id + '">消す</button></div>' + priceChips(s) : "") +
+          '<button class="rbtn del" data-action="row-del" data-id="' + s.id + '">消す</button></div>' + (!s.done ? timeChips(s) : "") + priceChips(s) : "") +
         "</div>" + acts + "</li>";
-    }).join("");
+    }
   }
 
   function renderSetup() {
@@ -3101,6 +3198,15 @@ body {
       case "qs-edit-save": var ee = document.getElementById("qs-ed-" + id); if (ee) qsEditAddr(id, ee.value); return;
       case "row-edit": var rse = stopById(id); rowEdit = id; rowDraft = rse ? { addr: rse.addr, kind: rse.kind || null, zone: rse.zone || null } : null; break;
       case "row-edit-no": rowEdit = null; rowDraft = null; break;
+      case "stop-time":
+        var tsS = stopById(id);
+        if (tsS) {
+          tsS.time = b.getAttribute("data-time") || null; delete tsS.timeAsk;
+          if (state.order !== "manual") sortStops();
+          touch(); toast(tsS.time ? "時間指定を「" + timeLabel(tsS.time) + "」にして並べ直しました" : "時間指定なしにしました");
+          if (qs.open) renderQs();
+        }
+        break;
       case "row-edit-save":
         var rs = stopById(id), ri = document.getElementById("row-ed-" + id);
         if (rs && ri && rowDraft) {
@@ -3132,7 +3238,7 @@ body {
         var c = rec.cands[Number(b.getAttribute("data-idx"))];
         if (c) { rec.addr = c.addr; rec.time = c.time; rec.touched = true; }
         renderSheet(); draftChanged(); return;
-      case "rec-time": rec.time = b.getAttribute("data-time") || null; renderSheet(); draftChanged(); return;
+      case "rec-time": rec.time = b.getAttribute("data-time") || null; rec.timeAsk = false; renderSheet(); draftChanged(); return;
       case "rec-kind": var kk = b.getAttribute("data-kind"); rec.kind = rec.kind === kk ? null : kk; renderSheet(); draftChanged(); return;
       case "rec-zone": var zz = b.getAttribute("data-zone"); rec.zone = rec.zone === zz ? null : zz; renderSheet(); draftChanged(); return;
       case "rec-save": saveRec(false); return;
@@ -3429,7 +3535,7 @@ body {
     if (rec.ctl) rec.ctl.abort();
     if (rec.url) { try { URL.revokeObjectURL(rec.url); } catch (e) {} }
     rec.file = null; rec.url = null; rec.reading = false; rec.ctl = null; rec.msg = ""; rec.err = false;
-    rec.addr = ""; rec.time = null; rec.cands = []; rec.touched = false; rec.warn = "";
+    rec.addr = ""; rec.time = null; rec.timeAsk = false; rec.cands = []; rec.touched = false; rec.warn = "";
     rec.kind = state.recKind || null; rec.zone = state.recZone || null;
     rec.forceAI = false;
     rec.memo = ""; rec.memoTouched = false;
@@ -3521,7 +3627,7 @@ body {
     if (!rec.memoTouched) rec.memo = rec.addr.trim() ? memoFor(splitTime(rec.addr).addr).text : "";
     h += '<div class="fld"><label class="fld-label" for="rec-memo">配達メモ（この住所が次に来たときも表示）</label>' +
       '<textarea id="rec-memo" class="memo-in" maxlength="300" placeholder="例：置き配OK／犬注意／インターホン故障">' + esc(rec.memo || "") + "</textarea></div>";
-    h += '<div class="fld"><span>時間指定</span><div class="opts">' + REC_TIMES.map(function (t) {
+    h += '<div class="fld time-fld' + (rec.timeAsk ? " ask" : "") + '"><span>時間指定' + (rec.timeAsk ? '<b class="time-ask">伝票の○が付いた時間を押してください</b>' : "") + '</span><div class="opts">' + REC_TIMES.map(function (t) {
       return '<button class="opt" data-action="rec-time" data-time="' + (t[0] || "") + '" aria-pressed="' + (rec.time === t[0]) + '">' + t[1] + "</button>";
     }).join("") + "</div></div>";
     h += '<div class="fld"><span>荷姿</span><div class="opts">' + KINDS.map(function (k) {
@@ -3567,6 +3673,7 @@ body {
       rec.cands = cands;
       if (cands.length) {
         if (!rec.touched || !rec.addr.trim()) { rec.addr = cands[0].addr; rec.time = cands[0].time; }
+        rec.timeAsk = !!(data && data.timeUnsure) && !rec.time;
         rec.msg = cands.length > 1 ? cands.length + "件の住所が写っていました。正しいものを選んでください。"
           : (cands[0].unclear ? "読みにくい部分がありました。番地を確かめてください。" : "住所を読み取りました。");
         rec.err = cands.length === 1 && cands[0].unclear;
@@ -4290,6 +4397,7 @@ body {
           var cands = (good.length ? good : o.r.cands).slice(0, 5);
           return {
             items: cands.map(function (c) { return { address: c.addr, time: c.time, unclear: c.score < 0 }; }),
+            timeUnsure: !!o.r.timeUnsure,
             note: cands.length ? null : (o.text.trim() ? "お届け先の住所が見つかりませんでした" : "文字が写っていません。伝票を大きく撮ってください"),
             text: o.text
           };
@@ -4609,10 +4717,13 @@ body {
   function pinStyle(s) {
     if (s.done && s.st === "absent") return { bg: "#C23C2A", fg: "#FFFFFF" };
     if (s.done) return { bg: cssv("--line"), fg: cssv("--muted") };
-    if (s.st === "redeliv") return { bg: "#D9822B", fg: "#FFFFFF" };
-    if (s.st === "pickup") return { bg: "#2F6FDE", fg: "#FFFFFF" };
-    if (s.time === "am") return { bg: cssv("--accent"), fg: "#13203B" };
-    if (s.time) return { bg: cssv("--a3"), fg: "#FFFFFF" };
+    if (s.st === "redeliv") return { bg: "#A0522D", fg: "#FFFFFF" };
+    if (s.st === "pickup") return { bg: "#0FA3B1", fg: "#FFFFFF" };
+    if (s.time) {
+      var hh = s.time === "am" ? 8 : Number(s.time.split("-")[0]);
+      return hh < 12 ? { bg: "#F2C230", fg: "#1F1A15" } : hh < 14 ? { bg: "#2E9E6A", fg: "#FFFFFF" } : hh < 16 ? { bg: "#2F6FDE", fg: "#FFFFFF" }
+        : hh < 18 ? { bg: "#8A55D0", fg: "#FFFFFF" } : hh < 19 ? { bg: "#E06A2B", fg: "#FFFFFF" } : { bg: "#C8325E", fg: "#FFFFFF" };
+    }
     return { bg: cssv("--ink"), fg: cssv("--bg") };
   }
   function drawMap() {
@@ -4988,6 +5099,24 @@ body {
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") flushNow(); });
   window.addEventListener("pagehide", flushNow);
 
+  /* 時間帯が始まったら（12時・14時…）並び順を見直す。アプリを開いたときと、開いている間は1分ごとに確かめる */
+  var sortHour = new Date().getHours();
+  function hourCheck() {
+    var h = new Date().getHours();
+    if (h === sortHour) { if (mode === "route" && nextStops().some(function (s) { return s.time; })) renderStops(); return; }
+    sortHour = h;
+    if (state.sample || state.order === "manual" || !nextStops().length) return;
+    var before = nextStops().map(function (s) { return s.id; }).join();
+    sortStops();
+    if (nextStops().map(function (s) { return s.id; }).join() !== before) {
+      touch(); render();
+      var startNow = nextStops().filter(function (s) { return s.time && s.time !== "am" && Number(s.time.split("-")[0]) === h; })[0];
+      toast(startNow ? h + "時になったので、" + timeLabel(startNow.time) + "の荷物を先にしました" : "時間に合わせて並べ直しました");
+    }
+  }
+  setInterval(hourCheck, 60000);
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") hourCheck(); });
+
   /* ---------- 伝票を読んで並べる：撮る（読む）→ すぐ追加 → 最短ルートに並べ直す ---------- */
   var qs = { open: false, items: [], zone: null, stream: null, camErr: "", timer: null, prevLen: 0, msg: "", err: false };
   function qsKey(a) { return norm(a).replace(/\s/g, ""); }
@@ -5024,8 +5153,9 @@ body {
       box.innerHTML = photoBtn +
         '<div class="qs-row"><button class="btn small" data-action="qs-pics">撮った写真から選ぶ</button></div>' +
         '<p class="qs-tip">伝票のお届け先を画面いっぱいに、まっすぐ・明るく撮ってください。<br>撮ったら「写真を使用」→ 自動で読み取って追加します。</p>' +
-        '<details class="qs-alt"><summary>iPhoneの「テキストをスキャン」で読み取る</summary>' + scanField.replace(" big", "") +
-        '<p class="qs-tip">欄をタップ → キーボードの上の［テキストをスキャン］→ 伝票に向けて「入力」。読めたら自動で追加します。</p>' +
+        '<details class="qs-alt"><summary>手書きの伝票は「テキストをスキャン」か「声」で</summary>' + scanField.replace(" big", "") +
+        '<p class="qs-tip">手書きの字は、写真よりiPhoneの読み取りの方が正確です。欄をタップ → もう一度タップ → ［テキストをスキャン］→ 伝票に向けて「入力」。読めたら自動で追加します。</p>' +
+        '<button type="button" class="btn voice-btn qs-voice" data-voice="qs-text" aria-label="声で住所を入れる"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>声で住所を言う</span></button>' +
         '<div class="opts" id="qs-text-acts" hidden><button class="btn small solid" data-action="qs-add">この文字から追加</button><button class="btn small" data-action="qs-clear">消す</button></div></details>';
       qs.prevLen = 0;
       ocrEng.ready().then(function () { qs.ready = true; renderQs(); }, function () { qs.readyErr = true; renderQs(); });
@@ -5111,15 +5241,16 @@ body {
     var good = r.cands.filter(function (c) { return c.score >= 0 && plausibleAddr(c.addr); });
     if (!good.length) {
       it.st = "fail";
-      it.note = r.cands.length ? "差出人の住所しか見つかりませんでした。お届け先の欄を大きく写してください" : "住所が見つかりませんでした。伝票を大きく、まっすぐ写してください";
+      it.note = r.cands.length ? "差出人の住所しか見つかりませんでした。お届け先の欄を大きく写してください" : "住所が見つかりませんでした。手書きなら下の「テキストをスキャン」か「声」で入れてください";
+      var alt = document.querySelector("#qs-input .qs-alt"); if (alt) alt.open = true;
       if (qs.stream) qsLive("✕ " + it.note);
       renderQs();
       return false;
     }
-    qsAdd(it, good[0].addr, good[0].time);
+    qsAdd(it, good[0].addr, good[0].time, r.timeUnsure);
     return true;
   }
-  function qsAdd(it, addrIn, time) {
+  function qsAdd(it, addrIn, time, timeUnsure) {
     var p = splitTime(addrIn), addr = p.addr.trim();
     time = time || p.time || null;
     var key = qsKey(addr), now = Date.now();
@@ -5134,6 +5265,7 @@ body {
     var twin = state.stops.some(function (s) { return !s.done && !state.sample && qsKey(s.addr) === key; });
     clearSampleIfNeeded();
     var st = { id: uid(), addr: addr, time: time, kind: it.kind || null, zone: it.zone || null, done: false };
+    if (timeUnsure && !time) st.timeAsk = true;
     state.stops.push(st);
     var a = stopArea(st);
     if (a) state.counts[a.id] = (state.counts[a.id] || 0) + 1;
@@ -5326,8 +5458,11 @@ body {
       else {
         n = order[it.stopId] ? order[it.stopId] : "✓";
         var where = (it.kind ? kindName(it.kind) : "") + (it.kind && it.zone ? "・" : "") + (it.zone ? zoneById(it.zone).name : "");
+        var qst = stopById(it.stopId);
+        if (qst) it.time = qst.time;
         t = esc(it.addr) + (it.time ? ' <span class="tm">' + esc(timeLabel(it.time)) + "</span>" : "") +
-          "<small>" + esc(where || "荷姿・置き場所は未記録") + "</small>" + (it.note ? "<small>" + esc(it.note) + "</small>" : "");
+          "<small>" + esc(where || "荷姿・置き場所は未記録") + "</small>" + (it.note ? "<small>" + esc(it.note) + "</small>" : "") +
+          (qst && qst.timeAsk ? '<small class="time-ask">伝票の○が付いた時間を押してください</small>' + timeChips(qst) : "");
         act = it.ask ? undoBox(it, false) : '<span class="qs-acts"><button class="qs-x" data-action="qs-edit" data-id="' + it.id + '">直す</button>' + undoBox(it, false) + "</span>";
       }
       var th = it.thumb ? '<img class="qs-th" src="' + it.thumb + '" alt="">' : "";
@@ -5459,15 +5594,18 @@ body {
     var fallback = function (msg) { input.focus(); toast(msg || "キーボードのマイク（🎤）を押して、住所を話してください"); };
     if (!SR) { fallback(); return; }
     if (voiceRec) { try { voiceRec.stop(); } catch (e) {} return; }
-    var r = new SR(), got = "";
-    r.lang = "ja-JP"; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+    var r = new SR(), got = "", label = btn.querySelector("span") ? btn.querySelector("span").textContent : "声";
+    /* 伝票を撮る画面の欄は、入れた瞬間に追加されるので、話し終わってから入れる */
+    var finalOnly = target === "qs-text";
+    r.lang = "ja-JP"; r.interimResults = !finalOnly; r.continuous = false; r.maxAlternatives = 1;
     var setBtn = function (on) {
       var b = document.querySelector('[data-voice="' + target + '"]');
-      if (b) { b.classList.toggle("on", on); b.querySelector("span").textContent = on ? "聞いてる" : "声"; }
+      if (b) { b.classList.toggle("on", on); b.querySelector("span").textContent = on ? "聞いてる" : label; }
     };
     r.onresult = function (e) {
       got = "";
       for (var i = 0; i < e.results.length; i++) got += e.results[i][0].transcript;
+      if (finalOnly && !e.results[e.results.length - 1].isFinal) return;
       var el = document.getElementById(target);
       if (el) { el.value = voiceAddr(got); el.dispatchEvent(new Event("input", { bubbles: true })); }
     };
